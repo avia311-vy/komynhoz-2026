@@ -2402,7 +2402,8 @@
             URL.revokeObjectURL(url);
             a.remove();
         }, 1500);
-        alert('Файл ' + fileName + ' збережено.\nНа iPhone: у вікні «Поділитися» оберіть «Зберегти у Файли».');
+        alert('Файл ' + fileName + ' збережено.
+На iPhone: у вікні «Поділитися» оберіть «Зберегти у Файли».');
     }
 
     function summarizeImport(imported) {
@@ -2454,9 +2455,13 @@
                         return;
                     }
                     const ok = confirm(
-                        'Записів у файлі: ' + sum.total + ' (місяць × об\'єкт).\n' +
-                        'Нових: ' + sum.added + '\n' +
-                        'Відрізняються від поточних: ' + sum.changed + '\n\n' +
+                        'Записів у файлі: ' + sum.total + ' (місяць × об'єкт).
+' +
+                        'Нових: ' + sum.added + '
+' +
+                        'Відрізняються від поточних: ' + sum.changed + '
+
+' +
                         'Поточні дані цих записів буде замінено. Продовжити?'
                     );
                     if (!ok) return;
@@ -2564,7 +2569,7 @@
     });
 </script>
 <script>
-const KomCloudSync = (() => {
+window.KomCloudSync = (() => {
   const API_URL = "https://komynhoz-sync.aviddil.workers.dev/api/kom";
   const ACCESS_KEY = "kom2026_r7M9qW3xK5pL2vN8";
   const META_KEY = "kom_cloud_sync_meta_v1";
@@ -2632,12 +2637,12 @@ const KomCloudSync = (() => {
   }
 
   async function pushNow() {
-    if (syncing || typeof storage === "undefined") return;
+    if (syncing || typeof storage === "undefined") return false;
     const data = storage.dump();
-    if (!data) return;
+    if (!data || typeof data !== "object" || Object.keys(data).length === 0) return false;
 
     const meta = readMeta();
-    const updatedAt = meta.localUpdatedAt || Date.now();
+    const updatedAt = Number(meta.localUpdatedAt || Date.now());
     syncing = true;
     setStatus("syncing");
     try {
@@ -2666,7 +2671,7 @@ const KomCloudSync = (() => {
   }
 
   async function pullNow() {
-    if (syncing || typeof storage === "undefined") return;
+    if (syncing || typeof storage === "undefined") return false;
     syncing = true;
     setStatus("syncing");
     try {
@@ -2683,7 +2688,7 @@ const KomCloudSync = (() => {
       const localUpdatedAt = Number(meta.localUpdatedAt || 0);
       const remoteUpdatedAt = Number((payload && payload.updatedAt) || 0);
 
-      if (payload && payload.data && remoteUpdatedAt > localUpdatedAt) {
+      if (payload && payload.data && typeof payload.data === "object" && remoteUpdatedAt > localUpdatedAt) {
         storage.memory = Object.create(null);
         Object.keys(payload.data).forEach((lsKey) => {
           if (!lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) return;
@@ -2732,14 +2737,29 @@ const KomCloudSync = (() => {
     const meta = readMeta();
     writeMeta({ ...meta, localUpdatedAt: now });
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(pushNow, 2000);
+    pushTimer = setTimeout(pushNow, 1500);
   }
 
   function init() {
     refreshStatusUI();
     pullNow();
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") pullNow();
+      if (document.visibilityState === "visible") {
+        pullNow();
+      } else if (document.visibilityState === "hidden") {
+        if (pushTimer) {
+          clearTimeout(pushTimer);
+          pushTimer = null;
+        }
+        pushNow();
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      if (pushTimer) {
+        clearTimeout(pushTimer);
+        pushTimer = null;
+      }
+      pushNow();
     });
   }
 
@@ -2747,7 +2767,7 @@ const KomCloudSync = (() => {
 })();
 
 window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(() => KomCloudSync.init(), 300);
+  setTimeout(() => window.KomCloudSync.init(), 300);
 });
 </script>
 </body>
