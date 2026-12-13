@@ -1069,6 +1069,37 @@
                     0 0 18px 2px rgba(var(--lilac), 0.28);
             }
         }
+
+        /* ===== Subtle cloud sync status pill ===== */
+        .sync-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--fill-tertiary);
+            color: var(--muted);
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+        .sync-status-pill .sync-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #8e8e93;
+        }
+        .sync-status-pill.syncing .sync-dot { background: var(--highlight); }
+        .sync-status-pill.ok { color: #1f8f3c; background: var(--ok-bg); }
+        .sync-status-pill.ok .sync-dot { background: var(--green); }
+        .sync-status-pill.err { color: #a81b14; background: var(--debt-bg); }
+        .sync-status-pill.err .sync-dot { background: var(--red); }
+        @media (prefers-color-scheme: dark) {
+            .sync-status-pill.ok { color: #4cd964; }
+            .sync-status-pill.err { color: #ff6961; }
+        }
     </style>
 </head>
 <body>
@@ -1089,6 +1120,10 @@
 <div class="more-overlay" id="moreOverlay" onclick="closeMoreMenu()"></div>
 <div class="more-sheet" id="moreSheet" role="dialog" aria-label="Ще">
     <div class="more-group">
+        <button class="more-item" onclick="moreSyncNow()">
+            <span class="more-ico">☁️</span>
+            <span class="more-txt"><b>Синхронізувати зараз</b><small id="moreSyncMeta">хмара KOMUN_SYNC</small></span>
+        </button>
         <button class="more-item" onclick="moreExport()">
             <span class="more-ico">💾</span>
             <span class="more-txt"><b>Створити резервну копію</b><small>файл kom_copy01.json</small></span>
@@ -1162,13 +1197,17 @@
 
         loadAll() {
             this.memory = Object.create(null);
-            for (let i = 0; i < localStorage.length; i++) {
-                const lsKey = localStorage.key(i);
-                if (!lsKey || !lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) continue;
-                const parsed = this.readJson(lsKey, null);
-                if (parsed && typeof parsed === 'object') {
-                    this.memory[lsKey] = parsed;
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const lsKey = localStorage.key(i);
+                    if (!lsKey || !lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) continue;
+                    const parsed = this.readJson(lsKey, null);
+                    if (parsed && typeof parsed === 'object') {
+                        this.memory[lsKey] = parsed;
+                    }
                 }
+            } catch (err) {
+                console.warn('storage.loadAll warning:', err);
             }
         },
 
@@ -1292,7 +1331,12 @@
     let flipBusy = false;
 
     function animatePageFlip(applyState, dir) {
-        if (flipBusy) return;
+        if (flipBusy) {
+            applyState();
+            renderApp();
+            window.scrollTo(0, 0);
+            return;
+        }
         const nb = document.getElementById('notebookApp');
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!nb || reduce) {
@@ -1905,7 +1949,7 @@
         const lockNavText = document.getElementById('lockNavText');
 
         if (!currentSelectedCity && !isHistoryMode) {
-            notebookEl.classList.remove('is-locked-mode');
+            if (notebookEl) notebookEl.classList.remove('is-locked-mode');
             if (lockNavBtn) lockNavBtn.classList.remove('locked-indicator');
             if (lockNavIcon) lockNavIcon.innerHTML = LOCK_ICON_OPEN;
             if (lockNavText) lockNavText.textContent = 'Блок';
@@ -1921,13 +1965,13 @@
         }
 
         if (isLockedOverall) {
-            notebookEl.classList.add('is-locked-mode');
+            if (notebookEl) notebookEl.classList.add('is-locked-mode');
             inputs.forEach(el => { el.disabled = true; });
             if (lockNavBtn) lockNavBtn.classList.add('locked-indicator');
             if (lockNavIcon) lockNavIcon.innerHTML = LOCK_ICON_CLOSED;
             if (lockNavText) lockNavText.textContent = 'Розблок';
         } else {
-            notebookEl.classList.remove('is-locked-mode');
+            if (notebookEl) notebookEl.classList.remove('is-locked-mode');
             inputs.forEach(el => { el.disabled = false; });
             if (lockNavBtn) lockNavBtn.classList.remove('locked-indicator');
             if (lockNavIcon) lockNavIcon.innerHTML = LOCK_ICON_OPEN;
@@ -2130,7 +2174,8 @@
         const notesContainer = document.getElementById('notesContainer');
         const navObjects = document.getElementById('navObjects');
         const navHistory = document.getElementById('navHistory');
-        
+        if (!container || !notesContainer || !navObjects || !navHistory) return;
+
         container.innerHTML = '';
 
         navObjects.classList.remove('active');
@@ -2148,6 +2193,10 @@
             let html = `
                 <div class="main-title-container">
                     <div class="main-title">Мої Об'єкти</div>
+                    <button type="button" class="sync-status-pill" id="syncStatusPill" onclick="if(window.KomCloudSync)window.KomCloudSync.syncNow()" title="Стан хмарної синхронізації">
+                        <span class="sync-dot"></span>
+                        <span id="syncStatusLabel">Хмара</span>
+                    </button>
                 </div>
                 <div class="month-summary">
                     <div class="month-summary-label">${monthName} ${currentDate.getFullYear()} — підсумок</div>
@@ -2221,11 +2270,15 @@
 
             document.querySelectorAll('.service-card').forEach(card => updateCardUI(card));
             document.querySelectorAll('.btn-pay').forEach(btn => initPayLongPress(btn));
-            document.getElementById('monthNote').value = savedData._note || '';
+            const noteEl = document.getElementById('monthNote');
+            if (noteEl) noteEl.value = savedData._note || '';
         }
 
         applyLockState();
         initCityAddressHolds();
+        if (window.KomCloudSync && typeof window.KomCloudSync.refreshStatusUI === 'function') {
+            window.KomCloudSync.refreshStatusUI();
+        }
     }
 
     function setToCurrentCalendarMonth() {
@@ -2349,8 +2402,7 @@
             URL.revokeObjectURL(url);
             a.remove();
         }, 1500);
-        alert('Файл ' + fileName + ' збережено.
-На iPhone: у вікні «Поділитися» оберіть «Зберегти у Файли».');
+        alert('Файл ' + fileName + ' збережено.\nНа iPhone: у вікні «Поділитися» оберіть «Зберегти у Файли».');
     }
 
     function summarizeImport(imported) {
@@ -2402,13 +2454,9 @@
                         return;
                     }
                     const ok = confirm(
-                        'Записів у файлі: ' + sum.total + ' (місяць × об'єкт).
-' +
-                        'Нових: ' + sum.added + '
-' +
-                        'Відрізняються від поточних: ' + sum.changed + '
-
-' +
+                        'Записів у файлі: ' + sum.total + ' (місяць × об\'єкт).\n' +
+                        'Нових: ' + sum.added + '\n' +
+                        'Відрізняються від поточних: ' + sum.changed + '\n\n' +
                         'Поточні дані цих записів буде замінено. Продовжити?'
                     );
                     if (!ok) return;
@@ -2434,6 +2482,9 @@
     }
 
     function openMoreMenu() {
+        if (window.KomCloudSync && typeof window.KomCloudSync.refreshStatusUI === 'function') {
+            window.KomCloudSync.refreshStatusUI();
+        }
         document.getElementById('moreOverlay').classList.add('show');
         document.getElementById('moreSheet').classList.add('show');
         const b = document.getElementById('navMore');
@@ -2454,6 +2505,10 @@
         else openMoreMenu();
     }
 
+    function moreSyncNow() {
+        closeMoreMenu();
+        if (window.KomCloudSync) window.KomCloudSync.syncNow(true);
+    }
     function moreExport() { closeMoreMenu(); exportDataFile(); }
     function moreImport() { closeMoreMenu(); importDataFile(); }
 
@@ -2516,6 +2571,8 @@ const KomCloudSync = (() => {
 
   let pushTimer = null;
   let syncing = false;
+  let lastStatus = "idle";
+  let lastError = "";
 
   function readMeta() {
     try {
@@ -2531,6 +2588,49 @@ const KomCloudSync = (() => {
     } catch (e) {}
   }
 
+  function formatTime(ts) {
+    if (!ts) return "";
+    try {
+      const d = new Date(Number(ts));
+      return d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function refreshStatusUI() {
+    const pill = document.getElementById("syncStatusPill");
+    const label = document.getElementById("syncStatusLabel");
+    const sub = document.getElementById("moreSyncMeta");
+    const meta = readMeta();
+    const t = formatTime(meta.lastSyncedAt);
+
+    if (pill && label) {
+      pill.classList.remove("syncing", "ok", "err");
+      if (lastStatus === "syncing") {
+        pill.classList.add("syncing");
+        label.textContent = "Синхронізація…";
+      } else if (lastStatus === "ok") {
+        pill.classList.add("ok");
+        label.textContent = t ? `Хмара · ${t}` : "Хмара OK";
+      } else if (lastStatus === "err") {
+        pill.classList.add("err");
+        label.textContent = lastError ? `Помилка: ${lastError}` : "Помилка хмари";
+      } else {
+        label.textContent = t ? `Хмара · ${t}` : "Хмара";
+      }
+    }
+    if (sub) {
+      sub.textContent = t ? `KOMUN_SYNC · оновлено ${t}` : "KOMUN_SYNC · перевірити з'єднання";
+    }
+  }
+
+  function setStatus(st, errMsg = "") {
+    lastStatus = st;
+    lastError = errMsg;
+    refreshStatusUI();
+  }
+
   async function pushNow() {
     if (syncing || typeof storage === "undefined") return;
     const data = storage.dump();
@@ -2539,6 +2639,7 @@ const KomCloudSync = (() => {
     const meta = readMeta();
     const updatedAt = meta.localUpdatedAt || Date.now();
     syncing = true;
+    setStatus("syncing");
     try {
       const res = await fetch(API_URL, {
         method: "PUT",
@@ -2548,11 +2649,17 @@ const KomCloudSync = (() => {
         },
         body: JSON.stringify({ updatedAt, data }),
       });
-      if (res.ok) {
-        writeMeta({ ...meta, localUpdatedAt: updatedAt, lastSyncedAt: Date.now() });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status}${txt ? ": " + txt.slice(0, 60) : ""}`);
       }
+      writeMeta({ ...meta, localUpdatedAt: updatedAt, lastSyncedAt: Date.now() });
+      setStatus("ok");
+      return true;
     } catch (err) {
       console.warn("KomCloudSync push error:", err);
+      setStatus("err", err && err.message ? err.message : "мережа");
+      return false;
     } finally {
       syncing = false;
     }
@@ -2561,36 +2668,63 @@ const KomCloudSync = (() => {
   async function pullNow() {
     if (syncing || typeof storage === "undefined") return;
     syncing = true;
+    setStatus("syncing");
     try {
       const res = await fetch(API_URL, {
         method: "GET",
         headers: { "X-Access-Key": ACCESS_KEY },
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status}${txt ? ": " + txt.slice(0, 60) : ""}`);
+      }
       const payload = await res.json();
-      if (!payload || !payload.data) return;
-
       const meta = readMeta();
-      const localUpdatedAt = meta.localUpdatedAt || 0;
-      const remoteUpdatedAt = Number(payload.updatedAt || 0);
+      const localUpdatedAt = Number(meta.localUpdatedAt || 0);
+      const remoteUpdatedAt = Number((payload && payload.updatedAt) || 0);
 
-      if (remoteUpdatedAt > localUpdatedAt) {
+      if (payload && payload.data && remoteUpdatedAt > localUpdatedAt) {
         storage.memory = Object.create(null);
         Object.keys(payload.data).forEach((lsKey) => {
           if (!lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) return;
           const obj = payload.data[lsKey];
-          if (!obj || typeof obj !== 'object') return;
+          if (!obj || typeof obj !== "object") return;
           storage.memory[lsKey] = obj;
           storage.writeJson(lsKey, obj);
         });
         writeMeta({ ...meta, localUpdatedAt: remoteUpdatedAt, lastSyncedAt: Date.now() });
         if (typeof renderApp === "function") renderApp();
+      } else {
+        writeMeta({ ...meta, lastSyncedAt: Date.now() });
       }
+      setStatus("ok");
+      return true;
     } catch (err) {
       console.warn("KomCloudSync pull error:", err);
+      setStatus("err", err && err.message ? err.message : "мережа");
+      return false;
     } finally {
       syncing = false;
     }
+  }
+
+  async function syncNow(notifyUser = false) {
+    if (typeof autoSave === "function") autoSave();
+    const meta = readMeta();
+    const localUpdatedAt = Number(meta.localUpdatedAt || 0);
+    let ok = false;
+    if (localUpdatedAt > 0) {
+      ok = await pushNow();
+      if (!ok) ok = await pullNow();
+    } else {
+      ok = await pullNow();
+      if (!ok) ok = await pushNow();
+    }
+    if (notifyUser && typeof showNotice === "function") {
+      if (ok) showNotice("Хмара синхронізована", "Дані звірено з KOMUN_SYNC");
+      else showNotice("Помилка хмари", lastError || "Перевірте воркер komynhoz-sync");
+    }
+    return ok;
   }
 
   function markLocalChange() {
@@ -2602,13 +2736,14 @@ const KomCloudSync = (() => {
   }
 
   function init() {
+    refreshStatusUI();
     pullNow();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") pullNow();
     });
   }
 
-  return { init, markLocalChange, pushNow, pullNow };
+  return { init, markLocalChange, pushNow, pullNow, syncNow, refreshStatusUI };
 })();
 
 window.addEventListener("DOMContentLoaded", () => {
