@@ -2402,8 +2402,7 @@
             URL.revokeObjectURL(url);
             a.remove();
         }, 1500);
-        alert('Файл ' + fileName + ' збережено.
-На iPhone: у вікні «Поділитися» оберіть «Зберегти у Файли».');
+        alert('Файл ' + fileName + ' збережено.\nНа iPhone: у вікні «Поділитися» оберіть «Зберегти у Файли».');
     }
 
     function summarizeImport(imported) {
@@ -2455,13 +2454,9 @@
                         return;
                     }
                     const ok = confirm(
-                        'Записів у файлі: ' + sum.total + ' (місяць × об'єкт).
-' +
-                        'Нових: ' + sum.added + '
-' +
-                        'Відрізняються від поточних: ' + sum.changed + '
-
-' +
+                        'Записів у файлі: ' + sum.total + ' (місяць × об\'єкт).\n' +
+                        'Нових: ' + sum.added + '\n' +
+                        'Відрізняються від поточних: ' + sum.changed + '\n\n' +
                         'Поточні дані цих записів буде замінено. Продовжити?'
                     );
                     if (!ok) return;
@@ -2693,7 +2688,7 @@ window.KomCloudSync = (() => {
         Object.keys(payload.data).forEach((lsKey) => {
           if (!lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) return;
           const obj = payload.data[lsKey];
-          if (!obj || typeof obj !== "object") return;
+          if (!obj || typeof obj !== 'object') return;
           storage.memory[lsKey] = obj;
           storage.writeJson(lsKey, obj);
         });
