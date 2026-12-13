@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Kom_DATA_1409</title>
+    <meta name="theme-color" content="#d8d8de">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kom_DATA_1409">
+    <meta name="application-name" content="Kom_DATA_1409">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            overflow-anchor: none;
+        }
+
+        /* iOS system colors (Human Interface Guidelines) */
+        :root {
+            --paper: #d8d8de;
+            --ink: #000000;
+            --line: rgba(60, 60, 67, 0.12);
+            --highlight: #ff9500;
+            --success: #34c759;
+            --debt: #ffd1dc;
+            --debt-border: #ff3b30;
+            --card-bg: #ffffff;
+            --border-radius: 12px;
+            --ok-bg: rgba(52, 199, 89, 0.12);
+            --warn-bg: rgba(255, 149, 0, 0.12);
+            --debt-bg: rgba(255, 59, 48, 0.12);
+            --muted: rgba(60, 60, 67, 0.6);
+            --blue: #007aff;
+            --green: #34c759;
+            --red: #ff3b30;
+            --body-bg: #d8d8de;
+            --nav-bg: rgba(249, 249, 249, 0.94);
+            --nav-text: #8e8e93;
+            --nav-active: #007aff;
+            --input-bg: #ffffff;
+            --input-border: rgba(60, 60, 67, 0.18);
+            --input-prev-bg: #f2f2f7;
+            --btn-bg: #f2f2f7;
+            --btn-border: transparent;
+            --btn-text: #007aff;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --notebook-border: transparent;
+            --separator: rgba(60, 60, 67, 0.29);
+            --city-title-c1: #ffffff;
+            --city-title-c2: #f9f9f9;
+            --city-title-c3: #f2f2f7;
+            --city-title-c4: #e5e5ea;
+            --city-title-border: rgba(60, 60, 67, 0.12);
+            --summary-from: #6b9bd1;
+            --summary-to: #8eb4de;
+            --theme-meta: #f2f2f7;
+            --header-bg: rgba(249, 249, 249, 0.94);
+            --backup-bg: #ffffff;
+            --fill-tertiary: rgba(120, 120, 128, 0.12);
+            --label-secondary: rgba(60, 60, 67, 0.6);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --paper: #000000;
+                --ink: #ffffff;
+                --line: rgba(84, 84, 88, 0.65);
+                --highlight: #ff9f0a;
+                --success: #30d158;
+                --debt: #3a1c22;
+                --debt-border: #ff453a;
+                --card-bg: #1c1c1e;
+                --ok-bg: rgba(48, 209, 88, 0.18);
+                --warn-bg: rgba(255, 159, 10, 0.18);
+                --debt-bg: rgba(255, 69, 58, 0.18);
+                --muted: rgba(235, 235, 245, 0.6);
+                --blue: #0a84ff;
+                --green: #30d158;
+                --red: #ff453a;
+                --body-bg: #000000;
+                --nav-bg: rgba(28, 28, 30, 0.94);
+                --nav-text: #8e8e93;
+                --nav-active: #0a84ff;
+                --input-bg: #1c1c1e;
+                --input-border: rgba(84, 84, 88, 0.65);
+                --input-prev-bg: #2c2c2e;
+                --btn-bg: #2c2c2e;
+                --btn-border: transparent;
+                --btn-text: #0a84ff;
+                --shadow: rgba(0, 0, 0, 0.5);
+                --notebook-border: transparent;
+                --separator: rgba(84, 84, 88, 0.65);
+                --city-title-c1: #2c2c2e;
+                --city-title-c2: #1c1c1e;
+                --city-title-c3: #1c1c1e;
+                --city-title-c4: #000000;
+                --city-title-border: rgba(84, 84, 88, 0.65);
+                --summary-from: #3d5a80;
+                --summary-to: #4a6fa5;
+                --theme-meta: #000000;
+                --header-bg: rgba(28, 28, 30, 0.94);
+                --backup-bg: #1c1c1e;
+                --fill-tertiary: rgba(120, 120, 128, 0.24);
+                --label-secondary: rgba(235, 235, 245, 0.6);
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+            background-color: var(--body-bg);
+            color: var(--ink);
+            color-scheme: light dark;
+            margin: 0;
+            padding: calc(10mm + 6px + env(safe-area-inset-top, 0px)) 6px calc(65px + env(safe-area-inset-bottom, 0px)) 6px;
+            display: flex;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Home: allow scroll so all objects (incl. Vasylkiv) are reachable */
+        body.home-fixed {
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior-y: contain;
+            min-height: 100dvh;
+        }
+
+        body.home-fixed .notebook {
+            overflow: visible;
+            min-height: 0;
+            height: auto;
+            max-height: none;
+        }
+
+        .notebook {
+            width: 100%;
+            max-width: 430px;
+            background-color: transparent;
+            background-image: none;
+            border: none;
+            border-radius: 0;
+            padding: 0 4px;
+            box-shadow: none;
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .content-area {
+            flex: 1;
+        }
+
+        .backup-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .backup-btn {
+            flex: 1;
+            padding: 11px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 12px;
+            color: var(--blue);
+            cursor: pointer;
+            text-align: center;
+            box-shadow: none;
+            letter-spacing: -0.1px;
+        }
+
+        .backup-btn:active {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: none;
+            height: auto;
+            min-height: 44px;
+            margin-bottom: 10px;
+        }
+
+        .month-title {
+            font-size: 1.05rem;
+            letter-spacing: 0.3px;
+            font-weight: 700;
+            font-style: italic;
+            padding: 2px 8px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn {
+            background: var(--fill-tertiary);
+            border: none;
+            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: var(--blue);
+            flex-shrink: 0;
+        }
+
+        .nav-btn:active {
+            background: #e5e5ea;
+        }
+
+        .city {
+            margin-bottom: 12px;
+            background: transparent;
+            padding: 0;
+            border-radius: 0;
+            border: none;
+        }
+
+        .city-title {
+            font-size: 1.05rem;
+            letter-spacing: 0.4px;
+            font-weight: 800;
+            margin: 8px 0 12px;
+            width: 100%;
+            background:
+                radial-gradient(ellipse 90% 80% at 50% 40%,
+                    #ffffff 0%,
+                    #f0f0f4 40%,
+                    #d8d8e0 75%,
+                    #c0c0cc 100%);
+            border: 1px solid #b0b0bc;
+            border-radius: 14px;
+            padding: 11px 14px;
+            color: #1a1a1e;
+            text-align: center;
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.95),
+                inset 0 -3px 6px rgba(100, 100, 120, 0.22),
+                0 3px 8px rgba(0, 0, 0, 0.12);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+            -webkit-touch-callout: none;
+            text-transform: uppercase;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .city-title {
+                background:
+                    radial-gradient(ellipse 90% 80% at 50% 40%,
+                        #4a4a52 0%,
+                        #3a3a42 40%,
+                        #2a2a32 75%,
+                        #1e1e24 100%);
+                border-color: #5a5a66;
+                color: #f5f5f7;
+                box-shadow:
+                    inset 0 2px 4px rgba(255, 255, 255, 0.12),
+                    inset 0 -3px 6px rgba(0, 0, 0, 0.35),
+                    0 3px 8px rgba(0, 0, 0, 0.4);
+                text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+            }
+        }
+
+        .address-toast {
+            position: fixed;
+            left: 50%;
+            top: 22%;
+            transform: translateX(-50%) scale(0.96);
+            width: calc(100% - 32px);
+            max-width: 360px;
+            background: var(--nav-bg);
+            color: #f7f9fb;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.35;
+            text-align: center;
+            box-shadow: 0 10px 28px rgba(92,107,122,0.35);
+            z-index: 4000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+
+        .address-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .address-toast small {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.68rem;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #ff9f0a;
+            font-weight: 700;
+        }
+
+        .main-title-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 6px 4px 12px 4px;
+        }
+
+        .main-title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--ink);
+            margin: 0;
+            padding: 2px 2px 10px;
+        }
+
+        .month-selector-block {
+            background: var(--card-bg);
+            border: none;
+            border-radius: 14px;
+            padding: 10px 12px;
+            margin-top: 2px;
+            margin-bottom: 10px;
+            box-shadow: none;
+            text-align: center;
+        }
+
+        .month-selector-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #636366;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .month-selector-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .object-card {
+            background: var(--card-bg);
+            border: none;
+            border-radius: 14px;
+            padding: 14px 14px;
+            margin-bottom: 8px;
+            box-shadow: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            gap: 12px;
+        }
+
+        .object-card:active {
+            background: var(--fill-tertiary);
+            opacity: 0.92;
+        }
+
+        .object-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .object-icon-wrap {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.85rem;
+            line-height: 1;
+            flex-shrink: 0;
+            background: var(--fill-tertiary);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .object-icon-wrap .city-icon-img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .object-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .object-name {
+            font-size: 1.02rem;
+            font-weight: 650;
+            letter-spacing: -0.2px;
+            color: var(--ink);
+        }
+
+        .object-desc {
+            font-size: 0.72rem;
+            color: var(--muted);
+            font-weight: 500;
+            line-height: 1.2;
+            min-height: calc(0.72rem * 1.2 * 2);
+        }
+
+        .object-progress {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--btn-border, transparent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--muted);
+            flex-shrink: 0;
+            background: var(--fill-tertiary);
+        }
+
+        .object-progress.done {
+            border-color: #34c759;
+            color: #14532d;
+            background: #e8f8ec;
+        }
+
+        .object-progress.partial {
+            border-color: var(--highlight);
+            color: #8f5200;
+            background: #fff9e6;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            border: none;
+            border-radius: 12px;
+            padding: 0;
+            margin-bottom: 10px;
+            box-shadow: none;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            gap: 0;
+        }
+
+        .service-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-weight: 600;
+            font-size: 1.02rem;
+            color: var(--ink);
+        }
+
+        .service-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .diff-badge {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #007aff;
+            background: #eef5ff;
+            padding: 1px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(0,122,255,0.2);
+            flex-shrink: 0;
+        }
+
+        .icon-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            background: var(--fill-tertiary);
+            border: none;
+            opacity: 0.45;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: opacity 0.15s, background 0.15s, transform 0.15s;
+        }
+
+        .icon-badge.orange-active {
+            background-color: var(--warn-bg);
+            cursor: pointer;
+            opacity: 1;
+            box-shadow: 0 0 0 2px var(--highlight);
+        }
+
+        .icon-badge.green-active {
+            background-color: var(--ok-bg);
+            cursor: pointer;
+            opacity: 1;
+            border-radius: 8px;
+            box-shadow: none;
+            outline: 2.5px solid #4cd964;
+            outline-offset: 1px;
+        }
+
+        .icon-badge svg {
+            width: 14px;
+            height: 14px;
+            fill: none;
+            stroke: var(--highlight);
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .icon-badge.green-active svg {
+            stroke: var(--green);
+        }
+
+        .icon-badge .svc-icon-img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            display: block;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .zone-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-top: 2px;
+            margin-bottom: 1px;
+        }
+
+        .meter-inputs {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        .input-group {
+            flex: 1 1 50%;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .input-group label {
+            font-size: 0.64rem;
+            color: #636366;
+            font-weight: 500;
+        }
+
+        .reading-input {
+            width: 100%;
+            min-width: 0;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 400;
+            background: var(--fill-tertiary);
+            color: var(--ink);
+            user-select: text;
+            -webkit-user-select: text;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .reading-input:focus {
+            outline: none;
+            background: var(--card-bg);
+            box-shadow: 0 0 0 2px var(--blue);
+        }
+
+        .reading-input.invalid-reading {
+            box-shadow: 0 0 0 2px var(--red);
+            background: var(--debt-bg);
+        }
+
+        .icon-badge.badge-blocked {
+            opacity: 0.35;
+            pointer-events: none !important;
+        }
+
+        .reading-input:disabled {
+            background: #f2f2f7;
+            color: #8e8e93;
+            border-color: #e5e5ea;
+        }
+
+        .status-group {
+            display: flex;
+            gap: 4px;
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .sq-btn {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 7px 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1.15;
+            text-align: center;
+            border: none;
+            background: var(--fill-tertiary);
+            color: var(--blue) !important;
+            -webkit-text-fill-color: var(--blue) !important;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .sq-btn:disabled {
+            opacity: 0.4;
+            background: #f9f9fb;
+            border-color: #e5e5ea;
+            color: #aeaeb2 !important;
+            -webkit-text-fill-color: #aeaeb2 !important;
+            cursor: not-allowed;
+        }
+
+        .sq-btn.active-send {
+            background: #bce3fe !important;
+            border-color: #38bdf8 !important;
+            color: #034870 !important;
+            -webkit-text-fill-color: #034870 !important;
+            opacity: 1 !important;
+        }
+
+        .sq-btn.active-pay {
+            background: #9fd4a3 !important;
+            border-color: #7bc47f !important;
+            color: #1b4d22 !important;
+            -webkit-text-fill-color: #1b4d22 !important;
+            opacity: 1 !important;
+        }
+
+        .sq-btn.active-debt {
+            background: var(--debt) !important;
+            border-color: var(--debt-border) !important;
+            color: #8a0020 !important;
+            -webkit-text-fill-color: #8a0020 !important;
+            opacity: 1 !important;
+        }
+
+        .notes-area {
+            width: 100%;
+            margin-top: 6px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 40px;
+            padding: 6px;
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            background: var(--input-bg);
+            font-family: inherit;
+            font-size: 16px;
+            resize: vertical;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        textarea:disabled {
+            background: #f2f2f7;
+            color: #8e8e93;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 442px;
+            background: var(--nav-bg);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 calc(6px + env(safe-area-inset-bottom)) 0;
+            border-top: 0.5px solid var(--separator);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            opacity: 0.85;
+            transition: opacity 0.2s;
+            color: var(--nav-text);
+            font-size: 0.6rem;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+            color: var(--nav-active);
+        }
+        .nav-item.active svg {
+            stroke: var(--nav-active);
+        }
+
+        .nav-item.locked-indicator {
+            opacity: 1;
+        }
+
+        .nav-item.locked-indicator svg {
+            stroke: #ff3b30;
+        }
+
+        .nav-item.locked-indicator span {
+            color: #ff3b30;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .is-locked-mode input,
+        .is-locked-mode textarea,
+        .is-locked-mode .icon-badge {
+            pointer-events: none !important;
+        }
+
+        /* ===== Redesign: home summary ===== */
+        .month-summary {
+            background: linear-gradient(145deg, var(--summary-from) 0%, var(--summary-to) 100%);
+            color: #fff;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            box-shadow: none;
+        }
+        .month-summary-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+        .month-summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .month-summary-big {
+            font-size: 1.45rem;
+            font-weight: 800;
+        }
+        .month-summary-stats {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            flex-wrap: wrap;
+        }
+        .month-summary-stats .dot {
+            display: inline-block;
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            margin-right: 3px;
+            vertical-align: middle;
+        }
+        .dot-g { background: var(--green); }
+        .dot-y { background: var(--highlight); }
+        .dot-r { background: var(--red); }
+
+        /* ===== Redesign: service status dots on home ===== */
+        .service-dots {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        .sdot {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            border: none;
+            background: var(--fill-tertiary);
+        }
+        .sdot { transition: background 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease; }
+        .sdot.done {
+            background: linear-gradient(145deg, #5fe07e 0%, #2fb94f 100%);
+            box-shadow: 0 2px 7px rgba(52, 199, 89, 0.5);
+        }
+        .sdot.partial {
+            background: linear-gradient(145deg, #ffbe55 0%, #ff9500 100%);
+            box-shadow: 0 2px 7px rgba(255, 149, 0, 0.5);
+        }
+        .sdot.debt {
+            background: linear-gradient(145deg, #ff7066 0%, #e6342a 100%);
+            box-shadow: 0 2px 7px rgba(255, 59, 48, 0.5);
+        }
+        .sdot.sent {
+            background: linear-gradient(145deg, #a9deff 0%, #5db8f5 100%);
+            box-shadow: 0 2px 7px rgba(56, 189, 248, 0.5);
+        }
+        .sdot.empty { background: var(--fill-tertiary); opacity: 0.55; }
+        .sdot.done .sdot-img, .sdot.partial .sdot-img, .sdot.sent .sdot-img, .sdot.debt .sdot-img {
+            background: #fff; padding: 2px; width: 20px; height: 20px; box-sizing: border-box;
+        }
+        .sdot .sdot-img {
+            width: 16px;
+            height: 16px;
+            object-fit: contain;
+            border-radius: 50%;
+            display: block;
+            pointer-events: none;
+        }
+
+        .object-card {
+            align-items: flex-start;
+        }
+        .object-progress {
+            margin-top: 4px;
+        }
+
+        /* ===== Redesign: service card stripe + large diff ===== */
+        .service-card {
+            display: flex;
+            padding: 0;
+            overflow: hidden;
+            gap: 0;
+        }
+        .svc-stripe {
+            width: 4px;
+            flex-shrink: 0;
+            background: var(--separator);
+            border-radius: 4px 0 0 4px;
+        }
+        .svc-stripe.done { background: var(--green); }
+        .svc-stripe.partial { background: var(--highlight); }
+        .svc-stripe.sent { background: #5db8f5; }
+        .svc-stripe.debt { background: var(--red); }
+        .svc-stripe.empty { background: var(--separator); }
+        .svc-body {
+            flex: 1;
+            min-width: 0;
+            padding: 6px 10px 6px 8px;
+        }
+        .service-header {
+            margin-bottom: 6px;
+        }
+        .diff-badge {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--blue);
+            background: transparent;
+            border: none;
+            padding: 0;
+            letter-spacing: -0.3px;
+        }
+        .diff-badge small {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-left: 2px;
+        }
+        .reading-input.field-prev,
+        .reading-input.field-day-prev,
+        .reading-input.field-night-prev {
+            background: var(--input-prev-bg);
+            color: var(--muted);
+            border-color: var(--input-border);
+            font-size: 15px;
+        }
+        .reading-input.field-curr:not(:disabled),
+        .reading-input.field-day-curr:not(:disabled),
+        .reading-input.field-night-curr:not(:disabled) {
+            font-weight: 600;
+        }
+        .svc-hint {
+            font-size: 0.62rem;
+            color: var(--muted);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+        .nav-btn {
+            width: 36px;
+            height: 36px;
+            font-size: 1.15rem;
+        }
+        .object-desc {
+            min-height: auto;
+        }
+
+        .object-progress.debt { border-color: #ff3b30; color: #8c1d18; background: #ffe9e7; }
+
+        /* ===== Page turn animation ===== */
+        .flip-layer {
+            position: fixed; inset: 0; z-index: 900; overflow: hidden;
+            perspective: 1800px; perspective-origin: 50% 40%;
+        }
+        .flip-shade {
+            position: absolute; top: 0; height: 100%; opacity: 0;
+            animation: flipShadeCast 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .flip-shade.fwd  { background: linear-gradient(to right, rgba(0,0,0,0.42), rgba(0,0,0,0) 80%); }
+        .flip-shade.back { background: linear-gradient(to left,  rgba(0,0,0,0.42), rgba(0,0,0,0) 80%); }
+        @keyframes flipShadeCast { 0% { opacity: 1; } 100% { opacity: 0; } }
+        .flip-page {
+            position: absolute; top: 0; height: 100%; overflow: hidden;
+            background: var(--body-bg);
+            backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            will-change: transform;
+            box-shadow: 0 0 36px rgba(0,0,0,0.35);
+        }
+        .flip-page.fwd  { transform-origin: 0 50%;   animation: flipTurnFwd  0.8s cubic-bezier(0.45, 0.02, 0.2, 1) forwards; }
+        .flip-page.back { transform-origin: 100% 50%; animation: flipTurnBack 0.8s cubic-bezier(0.45, 0.02, 0.2, 1) forwards; }
+        .flip-page::after {
+            content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none;
+            animation: flipPageShade 0.8s ease-in forwards;
+        }
+        @keyframes flipTurnFwd  { 0% { transform: rotateY(0deg); }   100% { transform: rotateY(-105deg); } }
+        @keyframes flipTurnBack { 0% { transform: rotateY(0deg); }   100% { transform: rotateY(105deg); } }
+        @keyframes flipPageShade { 0% { opacity: 0; } 100% { opacity: 0.55; } }
+        .notebook.flip-reveal { transform-origin: 50% 30%; animation: flipReveal 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+        @keyframes flipReveal { 0% { transform: scale(0.965); opacity: 0.55; } 100% { transform: scale(1); opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .flip-layer { display: none; } .notebook.flip-reveal { animation: none; } }
+
+        /* ===== More (Ще) sheet ===== */
+        .bottom-nav .nav-item { flex: 1; }
+        .more-overlay {
+            position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.38);
+            opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+        }
+        .more-overlay.show { opacity: 1; pointer-events: auto; }
+        .more-sheet {
+            position: fixed; left: 50%; bottom: 0; z-index: 2001;
+            width: 100%; max-width: 442px;
+            padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
+            transform: translate(-50%, 110%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .more-sheet.show { transform: translate(-50%, 0); }
+        .more-group { background: var(--card-bg); border-radius: 14px; overflow: hidden; }
+        .more-item {
+            display: flex; align-items: center; gap: 12px; width: 100%;
+            padding: 14px 16px; border: none; background: transparent; text-align: left; cursor: pointer;
+            color: var(--blue); font-family: inherit;
+        }
+        .more-item + .more-item { border-top: 0.5px solid var(--separator); }
+        .more-ico { font-size: 1.4rem; width: 30px; text-align: center; }
+        .more-txt { display: flex; flex-direction: column; gap: 2px; }
+        .more-txt b { font-size: 1rem; font-weight: 600; }
+        .more-txt small { font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+        .more-cancel {
+            width: 100%; margin-top: 8px; padding: 14px; border: none; border-radius: 14px;
+            background: var(--card-bg); color: var(--blue); font-size: 1rem; font-weight: 600; cursor: pointer; font-family: inherit;
+        }
+
+        /* ===== Meter replaced chip / missing previous ===== */
+        .reset-chip {
+            display: block; width: 100%; margin: 6px 0 2px; padding: 8px 10px; border: none; border-radius: 10px;
+            background: var(--warn-bg); color: #b36b00; -webkit-text-fill-color: #b36b00;
+            font-size: 0.78rem; font-weight: 600; cursor: pointer; font-family: inherit;
+        }
+        .reset-chip.on { background: var(--ok-bg); color: #1f8f3c; -webkit-text-fill-color: #1f8f3c; }
+        .is-locked-mode .reset-chip { pointer-events: none !important; }
+        .reading-input.warn-prev { box-shadow: 0 0 0 2px var(--highlight); background: var(--warn-bg); }
+        .sq-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+        /* ===== City cards: thin glowing lilac outline ===== */
+        .object-card {
+            --lilac: 186, 148, 255;
+            margin-bottom: 12px;
+            box-shadow:
+                0 0 0 1px rgba(var(--lilac), 0.85),
+                0 0 7px 1px rgba(var(--lilac), 0.55),
+                0 0 18px 2px rgba(var(--lilac), 0.28),
+                inset 0 0 8px rgba(var(--lilac), 0.10);
+        }
+        @media (prefers-color-scheme: light) {
+            .object-card {
+                --lilac: 160, 118, 245;
+                box-shadow:
+                    0 0 0 1px rgba(var(--lilac), 0.8),
+                    0 0 7px 1px rgba(var(--lilac), 0.4),
+                    0 0 16px 2px rgba(var(--lilac), 0.18);
+            }
+        }
+
+        /* ===== Compact home: month selector + city cards (fonts unchanged) ===== */
+        .month-selector-block { padding: 6px 12px; margin-bottom: 8px; }
+        .month-selector-block .month-selector-label { margin-bottom: 2px; }
+        .month-selector-block .nav-btn { width: 30px; height: 30px; border-radius: 9px; }
+        .month-selector-block .month-title { padding-top: 0; padding-bottom: 0; }
+
+        .object-card { padding: 8px 12px; gap: 8px; margin-bottom: 10px; }
+        .object-left { gap: 8px; }
+        .object-info { gap: 1px; }
+        .service-dots { gap: 3px; margin-top: 4px; }
+        .sdot { width: 24px; height: 24px; border-radius: 7px; }
+        .sdot.done .sdot-img, .sdot.partial .sdot-img, .sdot.sent .sdot-img, .sdot.debt .sdot-img {
+            width: 18px; height: 18px;
+        }
+        .object-progress { margin-top: 2px; }
+
+        /* ===== City title plates (History / city screen): glowing lilac outline ===== */
+        .city-title {
+            --lilac: 160, 118, 245;
+            border-color: rgba(var(--lilac), 0.85);
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.95),
+                inset 0 -3px 6px rgba(100, 100, 120, 0.22),
+                0 0 7px 1px rgba(var(--lilac), 0.45),
+                0 0 16px 2px rgba(var(--lilac), 0.2);
+        }
+        @media (prefers-color-scheme: dark) {
+            .city-title {
+                --lilac: 186, 148, 255;
+                border-color: rgba(var(--lilac), 0.85);
+                box-shadow:
+                    0 0 0 0.5px rgba(var(--lilac), 0.85),
+                    inset 0 2px 4px rgba(255, 255, 255, 0.12),
+                    inset 0 -3px 6px rgba(0, 0, 0, 0.35),
+                    0 0 7px 1px rgba(var(--lilac), 0.55),
+                    0 0 18px 2px rgba(var(--lilac), 0.28);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="notebook" id="notebookApp">
+    <div class="content-area">
+        <div id="appContainer"></div>
+    </div>
+
+    <div class="notes-area" id="notesContainer" style="display: none;">
+        <label style="font-size: 0.72rem; font-weight: 600; display: block; margin-bottom: 2px; color: #3a3a3c;">ЗАМІТКИ:</label>
+        <textarea id="monthNote" placeholder="Коментар..." oninput="autoSave()"></textarea>
+    </div>
+</div>
+
+<div id="addressToast" class="address-toast" aria-live="polite"></div>
+
+<div class="more-overlay" id="moreOverlay" onclick="closeMoreMenu()"></div>
+<div class="more-sheet" id="moreSheet" role="dialog" aria-label="Ще">
+    <div class="more-group">
+        <button class="more-item" onclick="moreExport()">
+            <span class="more-ico">💾</span>
+            <span class="more-txt"><b>Створити резервну копію</b><small>файл kom_copy01.json</small></span>
+        </button>
+        <button class="more-item" onclick="moreImport()">
+            <span class="more-ico">📂</span>
+            <span class="more-txt"><b>Відновити з копії</b><small>обрати файл kom_copy01.json</small></span>
+        </button>
+    </div>
+    <button class="more-cancel" onclick="closeMoreMenu()">Скасувати</button>
+</div>
+
+<div class="bottom-nav">
+    <button class="nav-item" id="navObjects" onclick="goHome()">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span>Об'єкти</span>
+    </button>
+    <button class="nav-item" id="navHistory" onclick="goHistory()">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        <span>Історія</span>
+    </button>
+    <button class="nav-item" id="lockNavBtn" onclick="toggleLockMode()">
+        <span id="lockNavIcon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg></span>
+        <span id="lockNavText">Блок</span>
+    </button>
+    <button class="nav-item" id="navMore" onclick="toggleMoreMenu()" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" style="fill:currentColor"></circle><circle cx="12" cy="12" r="1.7" style="fill:currentColor"></circle><circle cx="19" cy="12" r="1.7" style="fill:currentColor"></circle></svg>
+        <span>Ще</span>
+    </button>
+</div>
+
+<script>
+    const STORAGE_PREFIX = 'komun01_ios_';
+    const META_KEY = STORAGE_PREFIX + '_meta';
+    const DB_VERSION = 2;
+    const MONTHS = ["СІЧЕНЬ", "ЛЮТИЙ", "БЕРЕЗЕНЬ", "КВІТЕНЬ", "ТРАВЕНЬ", "ЧЕРВЕНЬ", "ЛИПЕНЬ", "СЕРПЕНЬ", "ВЕРЕСЕНЬ", "ЖОВТЕНЬ", "ЛИСТОПАД", "ГРУДЕНЬ"];
+
+    let currentDate = new Date();
+    currentDate.setDate(1);
+    let currentSelectedCity = null;
+    let isHistoryMode = false;
+
+    const storage = {
+        memory: Object.create(null),
+
+        key(cityMonthKey) {
+            return STORAGE_PREFIX + cityMonthKey;
+        },
+
+        readJson(lsKey, fallback) {
+            try {
+                const raw = localStorage.getItem(lsKey);
+                if (!raw) return fallback;
+                return JSON.parse(raw);
+            } catch (err) {
+                console.error('localStorage read', lsKey, err);
+                return fallback;
+            }
+        },
+
+        writeJson(lsKey, value) {
+            try {
+                localStorage.setItem(lsKey, JSON.stringify(value));
+                return true;
+            } catch (err) {
+                console.error('localStorage write', lsKey, err);
+                alert('Не вдалося зберегти. Перевірте вільне місце або зробіть копію.');
+                return false;
+            }
+        },
+
+        loadAll() {
+            this.memory = Object.create(null);
+            for (let i = 0; i < localStorage.length; i++) {
+                const lsKey = localStorage.key(i);
+                if (!lsKey || !lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) continue;
+                const parsed = this.readJson(lsKey, null);
+                if (parsed && typeof parsed === 'object') {
+                    this.memory[lsKey] = parsed;
+                }
+            }
+        },
+
+        get(cityMonthKey) {
+            const lsKey = this.key(cityMonthKey);
+            if (!this.memory[lsKey]) {
+                this.memory[lsKey] = this.readJson(lsKey, {}) || {};
+            }
+            return this.memory[lsKey];
+        },
+
+        set(cityMonthKey, data) {
+            const lsKey = this.key(cityMonthKey);
+            this.memory[lsKey] = data;
+            this.writeJson(lsKey, data);
+            this.touchMeta();
+        },
+
+        touchMeta() {
+            this.writeJson(META_KEY, {
+                version: DB_VERSION,
+                lastYear: currentDate.getFullYear(),
+                lastMonth: currentDate.getMonth(),
+                updatedAt: Date.now()
+            });
+        },
+
+        dump() {
+            const all = {};
+            Object.keys(this.memory).forEach((lsKey) => {
+                all[lsKey] = this.memory[lsKey];
+            });
+            return all;
+        },
+
+        importDump(imported) {
+            Object.keys(imported).forEach((lsKey) => {
+                if (!lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) return;
+                const value = imported[lsKey];
+                let obj;
+                try {
+                    obj = typeof value === 'string' ? JSON.parse(value) : value;
+                } catch (e) {
+                    return;
+                }
+                if (!obj || typeof obj !== 'object') return;
+                this.memory[lsKey] = obj;
+                this.writeJson(lsKey, obj);
+            });
+            this.touchMeta();
+        }
+    };
+
+    const SVG_TRASH_MAN = `<svg viewBox="0 0 24 24"><circle cx="7" cy="4" r="2"/><path d="M7 7v6m0 0l-2 4m2-4l2 4m-2-7h4m3 0h5l-1 10h-3z"/><path d="M14 7v10m5-10v10"/></svg>`;
+    const LOCK_ICON_OPEN = `<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>`;
+    const LOCK_ICON_CLOSED = `<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
+
+    const STRUCTURE = [
+        {
+            key: "КИЇВ",
+            cityName: "КИЇВ",
+            address: "м. Київ, вул. Героїв Дніпра, 25 кв. 132",
+            icon: "🏢",
+            services: [
+                { id: "kyiv_light", name: "Світло", icon: "⚡", split: false, portalUrl: "https://www.dtek-kem.com.ua/ua/meter" },
+                { id: "kyiv_cw", name: "Холодна вода (П Х В)", icon: "💧", split: false, portalUrl: "https://my.vodokanal.kiev.ua/dashboard/counters?id=29788&serviceProviderCode=999&invoiceAccountCode=0504113131" },
+                { id: "kyiv_drain_hw", name: "Відведення Г В", icon: "💧", split: false, portalUrl: "https://my.vodokanal.kiev.ua/dashboard/counters?id=29788&serviceProviderCode=999&invoiceAccountCode=0504113131" },
+                { id: "kyiv_hw", name: "Гаряча вода (П Г В)", icon: "♨️", split: false, portalUrl: "https://kte.kmda.gov.ua/my-cabinet/userhome_new" },
+                { id: "kyiv_gas", name: "Газ / Розподіл", icon: "🔥", simple: true },
+                { id: "kyiv_maint", name: "Утримання будинку", icon: "🏢", simple: true },
+                { id: "kyiv_heat", name: "Опалення", icon: "♨️", iconImg: "icon-heat.png", simple: true },
+                { id: "kyiv_trash", name: "Сміття", icon: "🗑️", simple: true }
+            ]
+        },
+        {
+            key: "ЧЕРКАСИ",
+            cityName: "ЧЕРКАСИ",
+            address: "м. Черкаси, пров. Надії Суровцової, 12",
+            icon: "🏡",
+            services: [
+                { id: "chk_light", name: "Світло", icon: "⚡", split: false, portalUrl: "https://my.cherkasyoblenergo.com" },
+                { id: "chk_water", name: "Холодна вода (П Х В)", icon: "💧", split: false, portalUrl: "https://my.vodokanal-cherkasy.ck.ua/main/cabinet/" },
+                { id: "chk_gas", name: "Газ / Опалення", icon: "🔥", split: false },
+                { id: "chk_gas_dist", name: "Розподіл газу", icon: "🔥", simple: true },
+                { id: "chk_trash", name: "Сміття", icon: "🗑️", simple: true },
+                { id: "chk_tv", name: "«Нова якість» (ТВ)", icon: "🗑️", iconImg: "icon-trash-man.png", simple: true }
+            ]
+        },
+        {
+            key: "ВАСИЛЬКІВ",
+            cityName: "ВАСИЛЬКІВ",
+            address: "м. Васильків, просп. Київський шлях, 52 кв. 53",
+            icon: "🏠",
+            iconImg: "icon-vasylkiv.png",
+            services: [
+                { id: "vas_light", name: "Світло (День / Ніч)", icon: "⚡", split: true, portalUrl: "https://koec.com.ua/page?root=63&contract_number=000400557247" },
+                { id: "vas_gas", name: "Газ (Облік / Розподіл)", icon: "🔥", split: false },
+                { id: "vas_water", name: "Холодна вода (П Х В)", icon: "💧", split: false, portalUrl: "https://my.kpkkp.info/lickar/main/counter-pokaz" },
+                { id: "vas_rent", name: "Квартплата", icon: "🏠", simple: true },
+                { id: "vas_heat", name: "Опалення", icon: "♨️", iconImg: "icon-heat.png", simple: true },
+                { id: "vas_trash", name: "Сміття", icon: "🗑️", simple: true }
+            ]
+        }
+    ];
+
+    function getMonthKey(date = currentDate) {
+        return `${date.getFullYear()}_${date.getMonth()}`;
+    }
+
+    function getCityMonthKey(cityKey, date = currentDate) {
+        return `${cityKey}_${date.getFullYear()}_${date.getMonth()}`;
+    }
+
+    function getNextMonthKey(cityKey) {
+        const next = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+        return `${cityKey}_${next.getFullYear()}_${next.getMonth()}`;
+    }
+
+    let flipBusy = false;
+
+    function animatePageFlip(applyState, dir) {
+        if (flipBusy) return;
+        const nb = document.getElementById('notebookApp');
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!nb || reduce) {
+            applyState();
+            renderApp();
+            window.scrollTo(0, 0);
+            return;
+        }
+
+        flipBusy = true;
+        const dirCls = dir < 0 ? 'back' : 'fwd';
+        let layer = null;
+        try {
+            const rect = nb.getBoundingClientRect();
+            layer = document.createElement('div');
+            layer.className = 'flip-layer';
+
+            const shade = document.createElement('div');
+            shade.className = 'flip-shade ' + dirCls;
+            const page = document.createElement('div');
+            page.className = 'flip-page ' + dirCls;
+            [shade, page].forEach((el) => {
+                el.style.left = rect.left + 'px';
+                el.style.width = rect.width + 'px';
+            });
+
+            // Snapshot of the current screen = the page that turns away
+            const clone = nb.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+            const src = nb.querySelectorAll('input, textarea');
+            const dst = clone.querySelectorAll('input, textarea');
+            src.forEach((f, i) => { if (dst[i]) dst[i].value = f.value; });
+            Object.assign(clone.style, {
+                position: 'absolute', left: '0', top: rect.top + 'px', width: '100%',
+                height: rect.height + 'px', minHeight: '0', maxHeight: 'none',
+                overflow: 'visible', margin: '0', boxSizing: 'border-box',
+                pointerEvents: 'none'
+            });
+            page.appendChild(clone);
+            layer.appendChild(shade);
+            layer.appendChild(page);
+            document.body.appendChild(layer);
+        } catch (err) {
+            console.warn('flip snapshot failed', err);
+            if (layer) layer.remove();
+            layer = null;
+        }
+
+        // New screen is rendered right away underneath the turning page
+        applyState();
+        renderApp();
+        window.scrollTo(0, 0);
+        const nb2 = document.getElementById('notebookApp');
+        if (nb2 && layer) nb2.classList.add('flip-reveal');
+
+        setTimeout(() => {
+            if (layer) layer.remove();
+            const cur = document.getElementById('notebookApp');
+            if (cur) cur.classList.remove('flip-reveal');
+            flipBusy = false;
+        }, layer ? 840 : 0);
+    }
+
+    function goHome() {
+        if (!isHistoryMode && !currentSelectedCity) {
+            renderApp();
+            window.scrollTo(0, 0);
+            return;
+        }
+        // Flip when leaving History; plain render from city detail
+        if (isHistoryMode) {
+            animatePageFlip(() => {
+                currentSelectedCity = null;
+                isHistoryMode = false;
+            }, -1);
+        } else {
+            currentSelectedCity = null;
+            isHistoryMode = false;
+            renderApp();
+            window.scrollTo(0, 0);
+        }
+    }
+
+    function goHistory() {
+        if (isHistoryMode) return;
+        animatePageFlip(() => {
+            currentSelectedCity = null;
+            isHistoryMode = true;
+        }, 1);
+    }
+
+    function selectCity(cityKey) {
+        currentSelectedCity = cityKey;
+        isHistoryMode = false;
+        renderApp();
+        window.scrollTo(0, 0);
+    }
+
+    let cityHoldTimer = null;
+    let cityHoldFired = false;
+    let addressHideTimer = null;
+
+    function showCityAddress(cityKey) {
+        const group = STRUCTURE.find(g => g.key === cityKey);
+        if (!group || !group.address) return;
+        const toast = document.getElementById('addressToast');
+        if (!toast) return;
+        toast.innerHTML = `<small>${group.cityName}</small>${group.address}`;
+        toast.classList.add('show');
+        if (addressHideTimer) clearTimeout(addressHideTimer);
+        addressHideTimer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    function onObjectCardClick(cityKey) {
+        if (cityHoldFired) {
+            cityHoldFired = false;
+            return;
+        }
+        selectCity(cityKey);
+    }
+
+    function bindCityLongPress(el, cityKey) {
+        if (!el || !cityKey) return;
+        const startHold = (e) => {
+            if (e.type === 'mousedown' && e.button !== 0) return;
+            cityHoldFired = false;
+            if (cityHoldTimer) clearTimeout(cityHoldTimer);
+            cityHoldTimer = setTimeout(() => {
+                cityHoldFired = true;
+                showCityAddress(cityKey);
+            }, 1000);
+        };
+        const cancelHold = () => {
+            if (cityHoldTimer) {
+                clearTimeout(cityHoldTimer);
+                cityHoldTimer = null;
+            }
+        };
+        el.addEventListener('touchstart', startHold, { passive: true });
+        el.addEventListener('touchend', cancelHold);
+        el.addEventListener('touchcancel', cancelHold);
+        el.addEventListener('mousedown', startHold);
+        el.addEventListener('mouseup', cancelHold);
+        el.addEventListener('mouseleave', cancelHold);
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+
+    function initCityAddressHolds() {
+        document.querySelectorAll('.city-title[data-city-key], .object-name[data-city-key]').forEach((el) => {
+            bindCityLongPress(el, el.dataset.cityKey);
+        });
+    }
+
+    function formatDiff(n) {
+        if (Number.isInteger(n)) return String(n);
+        return (Math.round(n * 100) / 100).toString();
+    }
+
+    function calculateDiff(card) {
+        const diffBadge = card.querySelector('.diff-badge');
+        if (!diffBadge) return;
+
+        const isReset = card.dataset.reset === '1';
+        const val = (sel) => card.querySelector(sel)?.value ?? '';
+        const num = (s) => parseFloat(s) || 0;
+        const markPrev = (sel, warn) => {
+            const el = card.querySelector(sel);
+            if (el) el.classList.toggle('warn-prev', !!warn);
+        };
+        const diffOf = (prev, curr) => isReset ? num(curr) : Math.max(0, num(curr) - num(prev));
+        diffBadge.removeAttribute('title');
+
+        if (card.dataset.split === "true") {
+            const dp = val('.field-day-prev'), dc = val('.field-day-curr');
+            const np = val('.field-night-prev'), nc = val('.field-night-curr');
+            const hasDay = dc.trim() !== '';
+            const hasNight = nc.trim() !== '';
+            const missDay = hasDay && dp.trim() === '';
+            const missNight = hasNight && np.trim() === '';
+            markPrev('.field-day-prev', missDay);
+            markPrev('.field-night-prev', missNight);
+
+            if (hasDay || hasNight) {
+                const total = (hasDay ? diffOf(dp, dc) : 0) + (hasNight ? diffOf(np, nc) : 0);
+                if (missDay || missNight) {
+                    diffBadge.textContent = '?';
+                    diffBadge.title = 'Не заповнено «Попередні»';
+                } else {
+                    diffBadge.textContent = formatDiff(total) + (isReset ? ' ↺' : '');
+                }
+                diffBadge.style.display = 'inline-block';
+            } else {
+                diffBadge.style.display = 'none';
+            }
+        } else if (!card.dataset.simple) {
+            const pv = val('.field-prev'), cv = val('.field-curr');
+            const hasCurr = cv.trim() !== '';
+            const miss = hasCurr && pv.trim() === '';
+            markPrev('.field-prev', miss);
+
+            if (hasCurr) {
+                if (miss) {
+                    diffBadge.textContent = '?';
+                    diffBadge.title = 'Не заповнено «Попередні»';
+                } else {
+                    diffBadge.textContent = formatDiff(diffOf(pv, cv)) + (isReset ? ' ↺' : '');
+                }
+                diffBadge.style.display = 'inline-block';
+            } else {
+                diffBadge.style.display = 'none';
+            }
+        } else {
+            diffBadge.style.display = 'none';
+        }
+    }
+
+    function isCurrentFilled(card) {
+        if (card.querySelector('.field-day-curr')) {
+            const dayCurr = card.querySelector('.field-day-curr').value.trim();
+            const nightCurr = card.querySelector('.field-night-curr').value.trim();
+            return dayCurr !== '' && nightCurr !== '';
+        } else if (card.querySelector('.field-curr')) {
+            const curr = card.querySelector('.field-curr').value.trim();
+            return curr !== '';
+        }
+        return true;
+    }
+
+    /** Current readings must be >= previous (or equal). Empty current is fine. */
+    function isReadingsValid(card) {
+        if (card.dataset.simple) return true;
+
+        // Meter replaced / rolled over: the user confirmed readings are intentionally lower
+        if (card.dataset.reset === '1') {
+            card.querySelectorAll('.reading-input').forEach((el) => el.classList.remove('invalid-reading'));
+            return true;
+        }
+
+        const mark = (el, bad) => {
+            if (!el) return;
+            if (bad) el.classList.add('invalid-reading');
+            else el.classList.remove('invalid-reading');
+        };
+
+        if (card.querySelector('.field-day-curr')) {
+            const dayPrevEl = card.querySelector('.field-day-prev');
+            const dayCurrEl = card.querySelector('.field-day-curr');
+            const nightPrevEl = card.querySelector('.field-night-prev');
+            const nightCurrEl = card.querySelector('.field-night-curr');
+            const dayCurrS = dayCurrEl?.value.trim() ?? '';
+            const nightCurrS = nightCurrEl?.value.trim() ?? '';
+            let ok = true;
+            if (dayCurrS !== '') {
+                const dayPrev = parseFloat(dayPrevEl?.value) || 0;
+                const dayCurr = parseFloat(dayCurrS);
+                const bad = !Number.isNaN(dayCurr) && dayCurr < dayPrev;
+                mark(dayCurrEl, bad);
+                if (bad) ok = false;
+            } else mark(dayCurrEl, false);
+            if (nightCurrS !== '') {
+                const nightPrev = parseFloat(nightPrevEl?.value) || 0;
+                const nightCurr = parseFloat(nightCurrS);
+                const bad = !Number.isNaN(nightCurr) && nightCurr < nightPrev;
+                mark(nightCurrEl, bad);
+                if (bad) ok = false;
+            } else mark(nightCurrEl, false);
+            return ok;
+        }
+
+        if (card.querySelector('.field-curr')) {
+            const prevEl = card.querySelector('.field-prev');
+            const currEl = card.querySelector('.field-curr');
+            const currS = currEl?.value.trim() ?? '';
+            if (currS === '') {
+                mark(currEl, false);
+                return true;
+            }
+            const prev = parseFloat(prevEl?.value) || 0;
+            const curr = parseFloat(currS);
+            const bad = !Number.isNaN(curr) && curr < prev;
+            mark(currEl, bad);
+            return !bad;
+        }
+        return true;
+    }
+
+    function updateCardUI(card) {
+        const badge = card.querySelector('.icon-badge');
+        const btnSend = card.querySelector('.btn-send');
+        const btnPay = card.querySelector('.btn-pay');
+        const stripe = card.querySelector('.svc-stripe');
+        const hasMeter = !card.dataset.simple;
+        const currentFilled = isCurrentFilled(card);
+        const readingsOk = isReadingsValid(card);
+        const canActivate = currentFilled && readingsOk;
+        const cityKey = card.dataset.cityKey;
+        const isLocked = cityKey ? loadCityMonthData(cityKey, getMonthKey())._locked : false;
+
+        calculateDiff(card);
+
+        const resetChip = card.querySelector('.reset-chip');
+        if (resetChip) {
+            const isReset = card.dataset.reset === '1';
+            resetChip.style.display = (isReset || !readingsOk) ? '' : 'none';
+            resetChip.classList.toggle('on', isReset);
+            resetChip.textContent = isReset
+                ? '↺ Лічильник замінено — натисніть, щоб зняти'
+                : '↺ Лічильник замінено / новий цикл';
+        }
+
+        // Status stripe from live UI state
+        if (stripe) {
+            stripe.classList.remove('done', 'partial', 'sent', 'debt', 'empty');
+            const isDebt = btnPay && btnPay.classList.contains('active-debt');
+            const isPaid = btnPay && btnPay.classList.contains('active-pay');
+            const isSent = btnSend && btnSend.classList.contains('active-send');
+            const isGreen = badge && badge.classList.contains('green-active');
+            if (isDebt) {
+                stripe.classList.add('debt');
+            } else if (hasMeter) {
+                if (isSent && isPaid) stripe.classList.add('done');
+                else if (isSent) stripe.classList.add('sent');
+                else if (canActivate || isGreen || isSent || isPaid) stripe.classList.add('partial');
+                else stripe.classList.add('empty');
+            } else {
+                if (isPaid || isGreen) stripe.classList.add('done');
+                else if (badge && badge.classList.contains('orange-active')) stripe.classList.add('partial');
+                else stripe.classList.add('empty');
+            }
+        }
+
+        if (hasMeter) {
+            const isGreen = badge.classList.contains('green-active');
+            const isOrange = badge.classList.contains('orange-active');
+
+            if (!canActivate) {
+                // Invalid or incomplete: deactivate badge, block interaction
+                badge.classList.remove('orange-active', 'green-active');
+                badge.classList.add('badge-blocked');
+                badge.style.pointerEvents = 'none';
+            } else {
+                badge.classList.remove('badge-blocked');
+                badge.style.pointerEvents = '';
+                if (!isGreen && !isOrange) {
+                    badge.classList.add('orange-active');
+                }
+            }
+
+            if (btnSend) {
+                const badgeGreen = badge.classList.contains('green-active');
+                // Soft lock: an already pressed «ПЕРЕДАНО» is protected, an unpressed one can still be pressed
+                btnSend.disabled = !badgeGreen || (isLocked && btnSend.classList.contains('active-send'));
+
+                if (!badgeGreen) {
+                    btnSend.classList.remove('active-send');
+                }
+            }
+
+            const isSent = btnSend && btnSend.classList.contains('active-send');
+            const isDebt = btnPay && btnPay.classList.contains('active-debt');
+
+            if (btnPay) {
+                btnPay.disabled = (!isSent && !isDebt) || (isLocked && (isDebt || btnPay.classList.contains('active-pay')));
+                if (!isSent && !isDebt) {
+                    btnPay.classList.remove('active-pay');
+                }
+            }
+        } else {
+            // Simple: do NOT auto-force orange — only green/orange from user taps / saved state
+            // (auto-orange used to inflate home % for Cherkasy/Vasylkiv while Kyiv stayed 0%)
+            const isGreen = badge.classList.contains('green-active');
+            const isOrange = badge.classList.contains('orange-active');
+            if (isGreen) {
+                badge.classList.remove('orange-active');
+            } else if (isOrange) {
+                badge.classList.remove('green-active');
+            }
+            if (btnPay) {
+                btnPay.disabled = isLocked && (btnPay.classList.contains('active-pay') || btnPay.classList.contains('active-debt'));
+            }
+        }
+
+        if (btnSend) {
+            btnSend.innerText = btnSend.classList.contains('active-send') ? 'ПЕРЕДАНО' : 'ПЕРЕДАТИ';
+        }
+
+        if (btnPay) {
+            if (btnPay.classList.contains('active-debt')) {
+                btnPay.innerText = 'БОРГ';
+            } else if (btnPay.classList.contains('active-pay')) {
+                btnPay.innerText = 'ОПЛАЧЕНО';
+            } else {
+                btnPay.innerText = 'ОПЛАТИТИ';
+            }
+        }
+    }
+
+    function cardCurrValues(card) {
+        if (card.querySelector('.field-day-curr')) {
+            return {
+                dayPrev: card.querySelector('.field-day-curr').value,
+                nightPrev: card.querySelector('.field-night-curr').value
+            };
+        }
+        if (card.querySelector('.field-curr')) {
+            return { prev: card.querySelector('.field-curr').value };
+        }
+        return null;
+    }
+
+    /** Copy this card's current readings into next month's "previous" (set=true),
+     *  or remove them again if they are still what we carried (set=false). */
+    function carryToNext(card, set, matchVals) {
+        const cityKey = card.dataset.cityKey;
+        const serviceId = card.dataset.serviceId;
+        if (!cityKey || !serviceId) return;
+        const nextKey = getNextMonthKey(cityKey);
+        const nextData = loadRawData(nextKey);
+        if (nextData._locked) {
+            showNotice('Наступний місяць заблоковано', 'Оновіть «Попередні» там вручну.');
+            return;
+        }
+        const vals = set ? cardCurrValues(card) : matchVals;
+        if (!vals) return;
+        if (!set && !nextData[serviceId]) return;
+        if (!nextData[serviceId]) nextData[serviceId] = {};
+        const target = nextData[serviceId];
+        Object.keys(vals).forEach((k) => {
+            if (set) target[k] = vals[k];
+            else if (String(target[k] ?? '') === String(vals[k])) target[k] = '';
+        });
+        saveRawData(nextKey, nextData);
+    }
+
+    function toggleMeterReset(btn) {
+        const card = btn.closest('.service-card');
+        if (!card) return;
+        const cityKey = card.dataset.cityKey;
+        if (!cityKey) return;
+        if (loadCityMonthData(cityKey, getMonthKey())._locked) return;
+        if (card.dataset.reset === '1') delete card.dataset.reset;
+        else card.dataset.reset = '1';
+        const input = card.querySelector('.reading-input');
+        if (input) handleInput(input);
+    }
+
+    function toggleBadge(badge) {
+        const card = badge.closest('.service-card');
+        const cityKey = card.dataset.cityKey;
+        if (!cityKey) return;
+        const data = loadCityMonthData(cityKey, getMonthKey());
+        if (data._locked) return;
+
+        const hasMeter = !card.dataset.simple;
+        // Current must be filled and >= previous
+        if (hasMeter && (!isCurrentFilled(card) || !isReadingsValid(card))) return;
+
+
+        if (hasMeter) {
+            if (!isCurrentFilled(card)) return;
+
+            if (badge.classList.contains('orange-active')) {
+                // Confirm readings → green, copy current to next month prev
+                badge.classList.remove('orange-active');
+                badge.classList.add('green-active');
+
+                const btnSend = card.querySelector('.btn-send');
+                if (btnSend) {
+                    btnSend.classList.remove('active-send');
+                }
+
+                carryToNext(card, true);
+            } else if (badge.classList.contains('green-active')) {
+                // Undo confirm → back to orange, take the carried values back out of next month
+                carryToNext(card, false, cardCurrValues(card));
+                badge.classList.remove('green-active');
+                badge.classList.add('orange-active');
+                const btnSend = card.querySelector('.btn-send');
+                if (btnSend) {
+                    btnSend.classList.remove('active-send');
+                }
+            }
+        } else {
+            // Simple: exclusive toggle orange ↔ green
+            if (badge.classList.contains('green-active')) {
+                badge.classList.remove('green-active');
+                badge.classList.add('orange-active');
+            } else {
+                badge.classList.remove('orange-active');
+                badge.classList.add('green-active');
+            }
+        }
+
+        updateCardUI(card);
+        autoSave();
+    }
+
+    function handleSendClick(btn) {
+        const card = btn.closest('.service-card');
+        const cityKey = card.dataset.cityKey;
+        if (!cityKey) return;
+        const data = loadCityMonthData(cityKey, getMonthKey());
+        if (btn.disabled) return; // locked month: only unpressed buttons stay active
+
+        const badge = card.querySelector('.icon-badge');
+        if (!badge.classList.contains('green-active')) return;
+
+        // Only activate «ПЕРЕДАНО»; cannot turn off by pressing the button again.
+        // To cancel sent state, use the service icon (badge) on the left.
+        if (btn.classList.contains('active-send')) return;
+
+        btn.classList.add('active-send');
+        updateCardUI(card);
+        autoSave();
+
+        // Open provider cabinet when configured (e.g. Kyiv vodokanal)
+        const serviceId = card.dataset.serviceId;
+        const group = STRUCTURE.find(g => g.key === cityKey);
+        const svc = group && group.services.find(s => s.id === serviceId);
+        if (svc && svc.portalUrl) {
+            window.open(svc.portalUrl, '_blank', 'noopener,noreferrer');
+        }
+    }
+
+    function handleInput(input) {
+        const card = input.closest('.service-card');
+        const cityKey = card.dataset.cityKey;
+        if (!cityKey) return;
+        const data = loadCityMonthData(cityKey, getMonthKey());
+        if (data._locked) return;
+
+        const badge = card.querySelector('.icon-badge');
+        const btnSend = card.querySelector('.btn-send');
+
+        // State as saved before this edit (needed to keep next month's "previous" in sync)
+        const saved = data[card.dataset.serviceId] || {};
+        const wasGreen = !!saved.badgeGreen;
+        const oldVals = card.querySelector('.field-day-curr')
+            ? { dayPrev: saved.dayCurr || '', nightPrev: saved.nightCurr || '' }
+            : { prev: saved.curr || '' };
+
+        if (isCurrentFilled(card)) {
+            if (!badge.classList.contains('green-active')) {
+                badge.classList.add('orange-active');
+            }
+        } else {
+            if (badge.classList.contains('green-active')) {
+                badge.classList.remove('green-active');
+                badge.classList.add('orange-active');
+            }
+            if (btnSend) {
+                btnSend.classList.remove('active-send');
+            }
+        }
+
+        updateCardUI(card);
+
+        if (!card.dataset.simple && wasGreen) {
+            if (badge.classList.contains('green-active')) carryToNext(card, true);
+            else carryToNext(card, false, oldVals);
+        }
+        autoSave();
+    }
+
+    function handlePayClick(btn) {
+        const card = btn.closest('.service-card');
+        const cityKey = card.dataset.cityKey;
+        if (!cityKey) return;
+        const data = loadCityMonthData(cityKey, getMonthKey());
+        if (btn.disabled) return; // locked month: pressed buttons are disabled (protected)
+        // A long press (debt on/off) must not also count as a tap on release
+        if (payHoldFired) return;
+        if (btn.classList.contains('active-debt')) return;
+
+        btn.classList.toggle('active-pay');
+        updateCardUI(card);
+        autoSave();
+    }
+
+    let payHoldTimer = null;
+    let payHoldFired = false;
+
+    function initPayLongPress(btn) {
+        if (btn.dataset.longpressBound === '1') return;
+        btn.dataset.longpressBound = '1';
+
+        const startHold = () => {
+            if (payHoldTimer) { clearTimeout(payHoldTimer); payHoldTimer = null; }
+            payHoldFired = false;
+            const card = btn.closest('.service-card');
+            const cityKey = card.dataset.cityKey;
+            if (!cityKey) return;
+            const data = loadCityMonthData(cityKey, getMonthKey());
+            if (btn.disabled) return;
+
+            payHoldTimer = setTimeout(() => {
+                payHoldTimer = null;
+                payHoldFired = true;
+                btn.classList.toggle('active-debt');
+                btn.classList.remove('active-pay');
+                updateCardUI(card);
+                autoSave();
+            }, 2000);
+        };
+
+        const cancelHold = () => {
+            if (payHoldTimer) {
+                clearTimeout(payHoldTimer);
+                payHoldTimer = null;
+            }
+            // the click that follows the release arrives right away; drop the flag afterwards
+            if (payHoldFired) setTimeout(() => { payHoldFired = false; }, 500);
+        };
+
+        btn.addEventListener('touchstart', startHold, { passive: true });
+        btn.addEventListener('touchend', cancelHold);
+        btn.addEventListener('touchcancel', cancelHold);
+        btn.addEventListener('mousedown', startHold);
+        btn.addEventListener('mouseup', cancelHold);
+        btn.addEventListener('mouseleave', cancelHold);
+    }
+
+    function applyLockState() {
+        const notebookEl = document.getElementById('notebookApp');
+        const inputs = notebookEl
+            ? notebookEl.querySelectorAll('input, textarea')
+            : document.querySelectorAll('input, textarea');
+        const lockNavBtn = document.getElementById('lockNavBtn');
+        const lockNavIcon = document.getElementById('lockNavIcon');
+        const lockNavText = document.getElementById('lockNavText');
+
+        if (!currentSelectedCity && !isHistoryMode) {
+            notebookEl.classList.remove('is-locked-mode');
+            if (lockNavBtn) lockNavBtn.classList.remove('locked-indicator');
+            if (lockNavIcon) lockNavIcon.innerHTML = LOCK_ICON_OPEN;
+            if (lockNavText) lockNavText.textContent = 'Блок';
+            return;
+        }
+
+        let isLockedOverall = false;
+        if (isHistoryMode) {
+            isLockedOverall = STRUCTURE.every(g => loadCityMonthData(g.key, getMonthKey())._locked);
+        } else if (currentSelectedCity) {
+            const data = loadCityMonthData(currentSelectedCity, getMonthKey());
+            isLockedOverall = data._locked || false;
+        }
+
+        if (isLockedOverall) {
+            notebookEl.classList.add('is-locked-mode');
+            inputs.forEach(el => { el.disabled = true; });
+            if (lockNavBtn) lockNavBtn.classList.add('locked-indicator');
+            if (lockNavIcon) lockNavIcon.innerHTML = LOCK_ICON_CLOSED;
+            if (lockNavText) lockNavText.textContent = 'Розблок';
+        } else {
+            notebookEl.classList.remove('is-locked-mode');
+            inputs.forEach(el => { el.disabled = false; });
+            if (lockNavBtn) lockNavBtn.classList.remove('locked-indicator');
+            if (lockNavIcon) lockNavIcon.innerHTML = LOCK_ICON_OPEN;
+            if (lockNavText) lockNavText.textContent = 'Блок';
+        }
+
+        document.querySelectorAll('.service-card').forEach(card => updateCardUI(card));
+    }
+
+    function toggleLockMode() {
+        if (isHistoryMode) {
+            const allLocked = STRUCTURE.every(g => loadCityMonthData(g.key, getMonthKey())._locked);
+            STRUCTURE.forEach(g => {
+                let data = loadRawData(getCityMonthKey(g.key, currentDate));
+                data._locked = !allLocked;
+                saveRawData(getCityMonthKey(g.key, currentDate), data);
+            });
+            applyLockState();
+            renderApp();
+            return;
+        }
+
+        if (!currentSelectedCity) return;
+        const cityKey = currentSelectedCity;
+        const key = getCityMonthKey(cityKey, currentDate);
+        let data = loadRawData(key);
+        data._locked = !data._locked;
+        saveRawData(key, data);
+        applyLockState();
+    }
+
+    function getServiceStatus(s, sData) {
+        // Progress counts real work only:
+        // - meters: current reading entered (partial), sent+paid (done)
+        // - simple: green / paid / debt (not bare orange)
+        if (sData.debt) return 'debt';
+        if (s.simple) {
+            if (sData.paid || sData.badgeGreen) return 'done';
+            return 'empty';
+        }
+        // Meters: orange after the left icon is tapped (readings confirmed),
+        // light blue after «ПЕРЕДАНО», green after «ОПЛАЧЕНО», red for debt.
+        if (sData.sent && sData.paid) return 'done';
+        if (sData.sent) return 'sent';
+        if (sData.badgeGreen) return 'partial';
+        return 'empty';
+    }
+
+    function getCityStatusSummary(cityKey) {
+        const savedData = loadCityMonthData(cityKey, getMonthKey());
+        const group = STRUCTURE.find(g => g.key === cityKey);
+        if (!group) return { text: "Дані відсутні", percent: "0%", class: "", dots: [] };
+
+        const total = group.services.length;
+        let filled = 0;
+        let debtCount = 0;
+        const dots = [];
+
+        group.services.forEach(s => {
+            const sData = savedData[s.id] || {};
+            const st = getServiceStatus(s, sData);
+            if (st === 'done') filled++;
+            else if (st === 'debt') debtCount++;
+            else if (st === 'partial' || st === 'sent') filled += 0.5;
+            const ico = s.iconImg
+                ? `<img src="${s.iconImg}" alt="" class="sdot-img">`
+                : (s.icon || '•');
+            dots.push({ icon: ico, status: st, name: s.name, hasImg: !!s.iconImg });
+        });
+
+        const filledRound = Math.round(filled);
+        const pct = Math.round((filled / total) * 100);
+        const monthName = MONTHS[currentDate.getMonth()];
+
+        if (debtCount === 0 && pct >= 100) {
+            return { text: `Усе передано і оплачено`, percent: "100%", class: "done", dots, filled: filledRound, total };
+        } else if (pct > 0 || debtCount > 0) {
+            const debtTxt = debtCount > 0 ? ` · борг: ${debtCount}` : '';
+            return {
+                text: `Заповнено ${filledRound} з ${total}${debtTxt}`,
+                percent: `${pct}%`,
+                class: debtCount > 0 ? "debt" : "partial",
+                dots, filled: filledRound, total
+            };
+        } else {
+            return { text: `Дані за ${monthName.toLowerCase()} не внесені`, percent: "0%", class: "", dots, filled: 0, total };
+        }
+    }
+
+    function getMonthSummary() {
+        let total = 0, done = 0, partial = 0, debt = 0;
+        STRUCTURE.forEach(g => {
+            const saved = loadCityMonthData(g.key, getMonthKey());
+            g.services.forEach(s => {
+                total++;
+                const st = getServiceStatus(s, saved[s.id] || {});
+                if (st === 'done') done++;
+                else if (st === 'debt') debt++;
+                else if (st === 'partial' || st === 'sent') partial++;
+            });
+        });
+        return { total, done, partial, debt, closed: done };
+    }
+
+    function renderServicesForGroup(group, showMonthHeader = true) {
+        const savedData = loadCityMonthData(group.key, getMonthKey());
+        let html = '';
+        if (showMonthHeader) {
+            html += `
+            <div class="header" id="monthHeader">
+                <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+                <div class="month-title" id="monthTitle">${MONTHS[currentDate.getMonth()]} ${currentDate.getFullYear()}</div>
+                <button class="nav-btn" onclick="changeMonth(1)">›</button>
+            </div>`;
+        }
+        html += `<div class="city-title" data-city-key="${group.key}">${group.cityName}</div>`;
+
+        group.services.forEach(s => {
+            const sData = savedData[s.id] || {};
+            const iconContent = s.iconImg
+                ? `<img src="${s.iconImg}" alt="" class="svc-icon-img">`
+                : (s.iconSvg ? s.iconSvg : s.icon);
+            const st = getServiceStatus(s, sData);
+
+            let badgeClass = '';
+            if (sData.badgeGreen) badgeClass = 'green-active';
+            else if (sData.badgeOrange) badgeClass = 'orange-active';
+
+            const simpleAttr = s.simple ? 'data-simple="true"' : '';
+            const splitAttr = s.split ? 'data-split="true"' : '';
+            const resetAttr = sData.reset ? 'data-reset="1"' : '';
+
+            html += `
+            <div class="service-card" data-city-key="${group.key}" data-service-id="${s.id}" ${simpleAttr} ${splitAttr} ${resetAttr}>
+                <div class="svc-stripe ${st}"></div>
+                <div class="svc-body">
+                <div class="service-header">
+                    <div class="service-left">
+                        <div class="icon-badge ${badgeClass}" onclick="toggleBadge(this)">${iconContent}</div>
+                        <span>${s.name}</span>
+                    </div>
+                    <div class="diff-badge" style="display: none;">0</div>
+                </div>`;
+
+            if (s.split) {
+                html += `
+                <div class="zone-label">День</div>
+                <div class="meter-inputs">
+                    <div class="input-group">
+                        <label>Попередні</label>
+                        <input type="number" inputmode="decimal" step="any" class="reading-input field-day-prev" value="${sData.dayPrev || ''}" placeholder="—" oninput="handleInput(this)">
+                    </div>
+                    <div class="input-group">
+                        <label>Поточні</label>
+                        <input type="number" inputmode="decimal" step="any" class="reading-input field-day-curr" value="${sData.dayCurr || ''}" placeholder="введіть" oninput="handleInput(this)">
+                    </div>
+                </div>
+                <div class="zone-label">Ніч</div>
+                <div class="meter-inputs">
+                    <div class="input-group">
+                        <label>Попередні</label>
+                        <input type="number" inputmode="decimal" step="any" class="reading-input field-night-prev" value="${sData.nightPrev || ''}" placeholder="—" oninput="handleInput(this)">
+                    </div>
+                    <div class="input-group">
+                        <label>Поточні</label>
+                        <input type="number" inputmode="decimal" step="any" class="reading-input field-night-curr" value="${sData.nightCurr || ''}" placeholder="введіть" oninput="handleInput(this)">
+                    </div>
+                </div>`;
+            } else if (!s.simple) {
+                html += `
+                <div class="meter-inputs">
+                    <div class="input-group">
+                        <label>Попередні</label>
+                        <input type="number" inputmode="decimal" step="any" class="reading-input field-prev" value="${sData.prev || ''}" placeholder="—" oninput="handleInput(this)">
+                    </div>
+                    <div class="input-group">
+                        <label>Поточні</label>
+                        <input type="number" inputmode="decimal" step="any" class="reading-input field-curr" value="${sData.curr || ''}" placeholder="введіть" oninput="handleInput(this)">
+                    </div>
+                </div>`;
+            }
+
+            if (!s.simple) {
+                html += `<button type="button" class="reset-chip" style="display:none" onclick="toggleMeterReset(this)"></button>`;
+            }
+
+            const paidClass = sData.paid ? 'active-pay' : '';
+            const debtClass = sData.debt ? 'active-debt' : '';
+            const sendClass = sData.sent ? 'active-send' : '';
+
+            html += `<div class="status-group">`;
+            if (!s.simple) {
+                html += `<button class="sq-btn btn-send ${sendClass}" onclick="handleSendClick(this)">ПЕРЕДАТИ</button>`;
+            }
+            html += `<button class="sq-btn btn-pay ${paidClass} ${debtClass}" onclick="handlePayClick(this)">ОПЛАТИТИ</button>
+                </div>
+                </div>
+            </div>`;
+        });
+        return html;
+    }
+
+    function renderApp() {
+        const container = document.getElementById('appContainer');
+        const notesContainer = document.getElementById('notesContainer');
+        const navObjects = document.getElementById('navObjects');
+        const navHistory = document.getElementById('navHistory');
+        
+        container.innerHTML = '';
+
+        navObjects.classList.remove('active');
+        navHistory.classList.remove('active');
+
+        const isHome = !currentSelectedCity && !isHistoryMode;
+        document.body.classList.toggle('home-fixed', isHome);
+
+        if (!currentSelectedCity && !isHistoryMode) {
+            navObjects.classList.add('active');
+            notesContainer.style.display = 'none';
+
+            const sum = getMonthSummary();
+            const monthName = MONTHS[currentDate.getMonth()];
+            let html = `
+                <div class="main-title-container">
+                    <div class="main-title">Мої Об'єкти</div>
+                </div>
+                <div class="month-summary">
+                    <div class="month-summary-label">${monthName} ${currentDate.getFullYear()} — підсумок</div>
+                    <div class="month-summary-row">
+                        <div class="month-summary-big">${sum.closed} / ${sum.total}</div>
+                        <div style="font-size:0.78rem;font-weight:600;opacity:0.85">закрито послуг</div>
+                    </div>
+                    <div class="month-summary-stats">
+                        <span><span class="dot dot-g"></span>${sum.done} ок</span>
+                        <span><span class="dot dot-y"></span>${sum.partial} в процесі</span>
+                        <span><span class="dot dot-r"></span>${sum.debt} борг</span>
+                    </div>
+                </div>
+                <div class="month-selector-block">
+                    <div class="month-selector-label">ПЕРЕДАТИ ПОКАЗНИКИ ЗА</div>
+                    <div class="month-selector-inner">
+                        <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+                        <div class="month-title" id="monthTitle">${monthName} ${currentDate.getFullYear()}</div>
+                        <button class="nav-btn" onclick="changeMonth(1)">›</button>
+                    </div>
+                </div>`;
+
+            STRUCTURE.forEach(group => {
+                const status = getCityStatusSummary(group.key);
+                let progressHtml = `<div class="object-progress ${status.class}">${status.percent}</div>`;
+                const dotsHtml = (status.dots || []).map(d =>
+                    `<div class="sdot ${d.status}" title="${d.name}">${d.icon}</div>`
+                ).join('');
+
+                html += `
+                <div class="object-card" data-city-key="${group.key}" onclick="onObjectCardClick('${group.key}')">
+                    <div class="object-left">
+                        <div class="object-icon-wrap">${group.iconImg ? `<img src="${group.iconImg}" alt="" class="city-icon-img">` : group.icon}</div>
+                        <div class="object-info">
+                            <div class="object-name" data-city-key="${group.key}">${group.cityName}</div>
+                            <div class="object-desc">${status.text}</div>
+                            <div class="service-dots">${dotsHtml}</div>
+                        </div>
+                    </div>
+                    ${progressHtml}
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        } else if (isHistoryMode) {
+            navHistory.classList.add('active');
+            notesContainer.style.display = 'none';
+
+            STRUCTURE.forEach((group, idx) => {
+                const cityDiv = document.createElement('div');
+                cityDiv.className = 'city';
+                cityDiv.innerHTML = renderServicesForGroup(group, idx === 0);
+                container.appendChild(cityDiv);
+            });
+
+            document.querySelectorAll('.service-card').forEach(card => updateCardUI(card));
+            document.querySelectorAll('.btn-pay').forEach(btn => initPayLongPress(btn));
+        } else {
+            navObjects.classList.add('active');
+            notesContainer.style.display = 'block';
+
+            const group = STRUCTURE.find(g => g.key === currentSelectedCity);
+            if (!group) return;
+
+            const savedData = loadCityMonthData(currentSelectedCity, getMonthKey());
+
+            const cityDiv = document.createElement('div');
+            cityDiv.className = 'city';
+            cityDiv.innerHTML = renderServicesForGroup(group);
+            container.appendChild(cityDiv);
+
+            document.querySelectorAll('.service-card').forEach(card => updateCardUI(card));
+            document.querySelectorAll('.btn-pay').forEach(btn => initPayLongPress(btn));
+            document.getElementById('monthNote').value = savedData._note || '';
+        }
+
+        applyLockState();
+        initCityAddressHolds();
+    }
+
+    function setToCurrentCalendarMonth() {
+        const now = new Date();
+        currentDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    }
+
+    function changeMonth(delta) {
+        currentDate.setMonth(currentDate.getMonth() + delta);
+        storage.touchMeta();
+        renderApp();
+    }
+
+    function autoSave() {
+        const targetGroups = isHistoryMode ? STRUCTURE : (currentSelectedCity ? [STRUCTURE.find(g => g.key === currentSelectedCity)] : []);
+        
+        targetGroups.forEach(group => {
+            if (!group) return;
+            const cityKey = group.key;
+            const key = getCityMonthKey(cityKey, currentDate);
+            const existingData = loadRawData(key);
+
+            const data = { _locked: existingData._locked || false };
+            document.querySelectorAll(`.service-card[data-city-key="${cityKey}"]`).forEach(card => {
+                const id = card.dataset.serviceId;
+                const badge = card.querySelector('.icon-badge');
+                const btnPay = card.querySelector('.btn-pay');
+                const btnSend = card.querySelector('.btn-send');
+                const domData = {
+                    dayPrev: card.querySelector('.field-day-prev')?.value || '',
+                    dayCurr: card.querySelector('.field-day-curr')?.value || '',
+                    nightPrev: card.querySelector('.field-night-prev')?.value || '',
+                    nightCurr: card.querySelector('.field-night-curr')?.value || '',
+                    prev: card.querySelector('.field-prev')?.value || '',
+                    curr: card.querySelector('.field-curr')?.value || '',
+                    paid: btnPay?.classList.contains('active-pay') || false,
+                    debt: btnPay?.classList.contains('active-debt') || false,
+                    sent: btnSend?.classList.contains('active-send') || false,
+                    badgeGreen: badge?.classList.contains('green-active') || false,
+                    badgeOrange: badge?.classList.contains('orange-active') || false,
+                    ...(card.dataset.reset === '1' ? { reset: true } : {})
+                };
+                if (existingData._locked) {
+                    // Soft lock: readings, flags and confirmed states stay as saved;
+                    // only a button that was still unpressed may be switched ON.
+                    const base = existingData[id] || domData;
+                    data[id] = {
+                        ...base,
+                        paid: !!(base.paid || domData.paid),
+                        debt: !!(base.debt || domData.debt),
+                        sent: !!(base.sent || domData.sent)
+                    };
+                    if (data[id].debt && !base.debt) data[id].paid = false;
+                } else {
+                    data[id] = domData;
+                }
+            });
+
+            const noteEl = document.getElementById('monthNote');
+            if (noteEl && currentSelectedCity === cityKey && !isHistoryMode) {
+                data._note = noteEl.value || '';
+            } else {
+                data._note = existingData._note || '';
+            }
+
+            saveRawData(key, data);
+        });
+    }
+
+    function saveRawData(key, data) {
+        storage.set(key, data);
+    }
+
+    function loadRawData(key) {
+        return storage.get(key) || {};
+    }
+
+    function loadAllDataFromStorage() {
+        storage.loadAll();
+    }
+
+    function loadCityMonthData(cityKey, monthKeyStr) {
+        return loadRawData(`${cityKey}_${monthKeyStr}`);
+    }
+
+    const BACKUP_FILE = 'kom_copy01.json';
+
+    function exportDataFile() {
+        const payload = storage.dump();
+        const jsonString = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonString], { type: 'application/json' });
+
+        // Prefer Share sheet on iOS → «Зберегти у Файли»
+        if (navigator.share && navigator.canShare) {
+            try {
+                const file = new File([blob], BACKUP_FILE, { type: 'application/json' });
+                if (navigator.canShare({ files: [file] })) {
+                    navigator.share({
+                        files: [file],
+                        title: 'kom_copy01',
+                        text: 'Резервна копія Kom_DATA'
+                    }).catch((err) => {
+                        // User closed the share sheet: not an error, do not start a download
+                        if (err && err.name === 'AbortError') return;
+                        downloadBackupBlob(blob, BACKUP_FILE);
+                    });
+                    return;
+                }
+            } catch (e) { /* fall through to download */ }
+        }
+
+        downloadBackupBlob(blob, BACKUP_FILE);
+    }
+
+    function downloadBackupBlob(blob, fileName) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+            a.remove();
+        }, 1500);
+        alert('Файл ' + fileName + ' збережено.\nНа iPhone: у вікні «Поділитися» оберіть «Зберегти у Файли».');
+    }
+
+    /** Compare a backup file with what is stored now. */
+    function summarizeImport(imported) {
+        let total = 0, added = 0, changed = 0;
+        if (!imported || typeof imported !== 'object') return { total, added, changed };
+        Object.keys(imported).forEach((lsKey) => {
+            if (!lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) return;
+            let obj = imported[lsKey];
+            try { if (typeof obj === 'string') obj = JSON.parse(obj); } catch (e) { return; }
+            if (!obj || typeof obj !== 'object') return;
+            total++;
+            const current = storage.memory[lsKey];
+            if (!current) added++;
+            else if (JSON.stringify(current) !== JSON.stringify(obj)) changed++;
+        });
+        return { total, added, changed };
+    }
+
+    function importDataFile() {
+        let input = document.getElementById('backupFileInput');
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'file';
+            input.id = 'backupFileInput';
+            input.accept = '.json,application/json,text/plain';
+            input.style.display = 'none';
+            input.addEventListener('change', () => {
+                const file = input.files && input.files[0];
+                input.value = '';
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    let imported;
+                    try {
+                        const text = String(reader.result || '').trim();
+                        if (!text) throw new Error('empty');
+                        imported = JSON.parse(text);
+                    } catch (err) {
+                        alert('Помилка: не вдалося прочитати файл kom_copy01.');
+                        return;
+                    }
+                    const sum = summarizeImport(imported);
+                    if (!sum.total) {
+                        alert('У файлі немає даних Kom_DATA.');
+                        return;
+                    }
+                    if (!sum.added && !sum.changed) {
+                        alert('Дані у файлі збігаються з поточними. Відновлювати нічого.');
+                        return;
+                    }
+                    const ok = confirm(
+                        'Записів у файлі: ' + sum.total + ' (місяць × об\'єкт).\n' +
+                        'Нових: ' + sum.added + '\n' +
+                        'Відрізняються від поточних: ' + sum.changed + '\n\n' +
+                        'Поточні дані цих записів буде замінено. Продовжити?'
+                    );
+                    if (!ok) return;
+                    storage.importDump(imported);
+                    renderApp();
+                    alert('Дані успішно відновлено з файлу!');
+                };
+                reader.onerror = () => alert('Не вдалося відкрити файл.');
+                reader.readAsText(file, 'UTF-8');
+            });
+            document.body.appendChild(input);
+        }
+        input.click();
+    }
+
+    // ----- notice toast + "Ще" menu -----
+    function showNotice(title, text) {
+        const toast = document.getElementById('addressToast');
+        if (!toast) return;
+        toast.innerHTML = `<small>${title}</small>${text}`;
+        toast.classList.add('show');
+        if (addressHideTimer) clearTimeout(addressHideTimer);
+        addressHideTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function openMoreMenu() {
+        document.getElementById('moreOverlay').classList.add('show');
+        document.getElementById('moreSheet').classList.add('show');
+        const b = document.getElementById('navMore');
+        b.classList.add('active');
+        b.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMoreMenu() {
+        document.getElementById('moreOverlay').classList.remove('show');
+        document.getElementById('moreSheet').classList.remove('show');
+        const b = document.getElementById('navMore');
+        b.classList.remove('active');
+        b.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleMoreMenu() {
+        if (document.getElementById('moreSheet').classList.contains('show')) closeMoreMenu();
+        else openMoreMenu();
+    }
+
+    function moreExport() { closeMoreMenu(); exportDataFile(); }
+    function moreImport() { closeMoreMenu(); importDataFile(); }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMoreMenu();
+    });
+
+    function syncSystemTheme() {
+        const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+            meta.setAttribute('content', dark ? '#000000' : '#d8d8de');
+        }
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        syncSystemTheme();
+        if (window.matchMedia) {
+            const mq = window.matchMedia('(prefers-color-scheme: dark)');
+            const onChange = () => syncSystemTheme();
+            if (mq.addEventListener) mq.addEventListener('change', onChange);
+            else if (mq.addListener) mq.addListener(onChange);
+        }
+        loadAllDataFromStorage();
+        setToCurrentCalendarMonth();
+        renderApp();
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch((err) => {
+                console.warn('SW register failed', err);
+            });
+        }
+    });
+
+    // On return to tab: only refresh data, do NOT reset the selected month
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            storage.loadAll();
+            renderApp();
+        }
+    });
+
+    window.addEventListener('pageshow', (e) => {
+        // bfcache restore: re-read storage, keep currentDate as user left it
+        if (e.persisted) {
+            storage.loadAll();
+            renderApp();
+        }
+    });
+
+    window.addEventListener('storage', (e) => {
+        if (!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+        storage.loadAll();
+        renderApp();
+    });
+</script>
+
+</body>
+</html>
