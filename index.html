@@ -1190,7 +1190,6 @@
                 return true;
             } catch (err) {
                 console.error('localStorage write', lsKey, err);
-                alert('Не вдалося зберегти. Перевірте вільне місце або зробіть копію.');
                 return false;
             }
         },
@@ -1245,6 +1244,7 @@
         },
 
         importDump(imported) {
+            if (!imported || typeof imported !== 'object') return;
             Object.keys(imported).forEach((lsKey) => {
                 if (!lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) return;
                 const value = imported[lsKey];
@@ -1263,7 +1263,6 @@
         }
     };
 
-    const SVG_TRASH_MAN = `<svg viewBox="0 0 24 24"><circle cx="7" cy="4" r="2"/><path d="M7 7v6m0 0l-2 4m2-4l2 4m-2-7h4m3 0h5l-1 10h-3z"/><path d="M14 7v10m5-10v10"/></svg>`;
     const LOCK_ICON_OPEN = `<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>`;
     const LOCK_ICON_CLOSED = `<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
 
@@ -1366,9 +1365,9 @@
             const clone = nb.cloneNode(true);
             clone.removeAttribute('id');
             clone.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
-            const src = nb.querySelectorAll('input, textarea');
-            const dst = clone.querySelectorAll('input, textarea');
-            src.forEach((f, i) => { if (dst[i]) dst[i].value = f.value; });
+            const srcInputs = nb.querySelectorAll('input, textarea');
+            const dstInputs = clone.querySelectorAll('input, textarea');
+            srcInputs.forEach((f, i) => { if (dstInputs[i]) dstInputs[i].value = f.value; });
             Object.assign(clone.style, {
                 position: 'absolute', left: '0', top: rect.top + 'px', width: '100%',
                 height: rect.height + 'px', minHeight: '0', maxHeight: 'none',
@@ -1665,7 +1664,7 @@
             }
         }
 
-        if (hasMeter) {
+        if (hasMeter && badge) {
             const isGreen = badge.classList.contains('green-active');
             const isOrange = badge.classList.contains('orange-active');
 
@@ -1699,7 +1698,7 @@
                     btnPay.classList.remove('active-pay');
                 }
             }
-        } else {
+        } else if (badge) {
             const isGreen = badge.classList.contains('green-active');
             const isOrange = badge.classList.contains('orange-active');
             if (isGreen) {
@@ -1824,11 +1823,10 @@
         const card = btn.closest('.service-card');
         const cityKey = card.dataset.cityKey;
         if (!cityKey) return;
-        const data = loadCityMonthData(cityKey, getMonthKey());
         if (btn.disabled) return;
 
         const badge = card.querySelector('.icon-badge');
-        if (!badge.classList.contains('green-active')) return;
+        if (!badge || !badge.classList.contains('green-active')) return;
 
         if (btn.classList.contains('active-send')) return;
 
@@ -1861,11 +1859,11 @@
             : { prev: saved.curr || '' };
 
         if (isCurrentFilled(card)) {
-            if (!badge.classList.contains('green-active')) {
+            if (badge && !badge.classList.contains('green-active')) {
                 badge.classList.add('orange-active');
             }
         } else {
-            if (badge.classList.contains('green-active')) {
+            if (badge && badge.classList.contains('green-active')) {
                 badge.classList.remove('green-active');
                 badge.classList.add('orange-active');
             }
@@ -1876,7 +1874,7 @@
 
         updateCardUI(card);
 
-        if (!card.dataset.simple && wasGreen) {
+        if (!card.dataset.simple && wasGreen && badge) {
             if (badge.classList.contains('green-active')) carryToNext(card, true);
             else carryToNext(card, false, oldVals);
         }
@@ -1887,7 +1885,6 @@
         const card = btn.closest('.service-card');
         const cityKey = card.dataset.cityKey;
         if (!cityKey) return;
-        const data = loadCityMonthData(cityKey, getMonthKey());
         if (btn.disabled) return;
         if (payHoldFired) return;
         if (btn.classList.contains('active-debt')) return;
@@ -1910,7 +1907,6 @@
             const card = btn.closest('.service-card');
             const cityKey = card.dataset.cityKey;
             if (!cityKey) return;
-            const data = loadCityMonthData(cityKey, getMonthKey());
             if (btn.disabled) return;
 
             payHoldTimer = setTimeout(() => {
@@ -2176,108 +2172,113 @@
         const navHistory = document.getElementById('navHistory');
         if (!container || !notesContainer || !navObjects || !navHistory) return;
 
-        container.innerHTML = '';
+        try {
+            container.innerHTML = '';
 
-        navObjects.classList.remove('active');
-        navHistory.classList.remove('active');
+            navObjects.classList.remove('active');
+            navHistory.classList.remove('active');
 
-        const isHome = !currentSelectedCity && !isHistoryMode;
-        document.body.classList.toggle('home-fixed', isHome);
+            const isHome = !currentSelectedCity && !isHistoryMode;
+            document.body.classList.toggle('home-fixed', isHome);
 
-        if (!currentSelectedCity && !isHistoryMode) {
-            navObjects.classList.add('active');
-            notesContainer.style.display = 'none';
+            if (!currentSelectedCity && !isHistoryMode) {
+                navObjects.classList.add('active');
+                notesContainer.style.display = 'none';
 
-            const sum = getMonthSummary();
-            const monthName = MONTHS[currentDate.getMonth()];
-            let html = `
-                <div class="main-title-container">
-                    <div class="main-title">Мої Об'єкти</div>
-                    <button type="button" class="sync-status-pill" id="syncStatusPill" onclick="if(window.KomCloudSync)window.KomCloudSync.syncNow()" title="Стан хмарної синхронізації">
-                        <span class="sync-dot"></span>
-                        <span id="syncStatusLabel">Хмара</span>
-                    </button>
-                </div>
-                <div class="month-summary">
-                    <div class="month-summary-label">${monthName} ${currentDate.getFullYear()} — підсумок</div>
-                    <div class="month-summary-row">
-                        <div class="month-summary-big">${sum.closed} / ${sum.total}</div>
-                        <div style="font-size:0.78rem;font-weight:600;opacity:0.85">закрито послуг</div>
+                const sum = getMonthSummary();
+                const monthName = MONTHS[currentDate.getMonth()];
+                let html = `
+                    <div class="main-title-container">
+                        <div class="main-title">Мої Об'єкти</div>
+                        <button type="button" class="sync-status-pill" id="syncStatusPill" onclick="if(window.KomCloudSync)window.KomCloudSync.syncNow(true)" title="Стан хмарної синхронізації">
+                            <span class="sync-dot"></span>
+                            <span id="syncStatusLabel">Хмара</span>
+                        </button>
                     </div>
-                    <div class="month-summary-stats">
-                        <span><span class="dot dot-g"></span>${sum.done} ок</span>
-                        <span><span class="dot dot-y"></span>${sum.partial} в процесі</span>
-                        <span><span class="dot dot-r"></span>${sum.debt} борг</span>
-                    </div>
-                </div>
-                <div class="month-selector-block">
-                    <div class="month-selector-label">ПЕРЕДАТИ ПОКАЗНИКИ ЗА</div>
-                    <div class="month-selector-inner">
-                        <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
-                        <div class="month-title" id="monthTitle">${monthName} ${currentDate.getFullYear()}</div>
-                        <button class="nav-btn" onclick="changeMonth(1)">›</button>
-                    </div>
-                </div>`;
-
-            STRUCTURE.forEach(group => {
-                const status = getCityStatusSummary(group.key);
-                let progressHtml = `<div class="object-progress ${status.class}">${status.percent}</div>`;
-                const dotsHtml = (status.dots || []).map(d =>
-                    `<div class="sdot ${d.status}" title="${d.name}">${d.icon}</div>`
-                ).join('');
-
-                html += `
-                <div class="object-card" data-city-key="${group.key}" onclick="onObjectCardClick('${group.key}')">
-                    <div class="object-left">
-                        <div class="object-icon-wrap">${group.iconImg ? `<img src="${group.iconImg}" alt="" class="city-icon-img">` : group.icon}</div>
-                        <div class="object-info">
-                            <div class="object-name" data-city-key="${group.key}">${group.cityName}</div>
-                            <div class="object-desc">${status.text}</div>
-                            <div class="service-dots">${dotsHtml}</div>
+                    <div class="month-summary">
+                        <div class="month-summary-label">${monthName} ${currentDate.getFullYear()} — підсумок</div>
+                        <div class="month-summary-row">
+                            <div class="month-summary-big">${sum.closed} / ${sum.total}</div>
+                            <div style="font-size:0.78rem;font-weight:600;opacity:0.85">закрито послуг</div>
+                        </div>
+                        <div class="month-summary-stats">
+                            <span><span class="dot dot-g"></span>${sum.done} ок</span>
+                            <span><span class="dot dot-y"></span>${sum.partial} в процесі</span>
+                            <span><span class="dot dot-r"></span>${sum.debt} борг</span>
                         </div>
                     </div>
-                    ${progressHtml}
-                </div>`;
-            });
+                    <div class="month-selector-block">
+                        <div class="month-selector-label">ПЕРЕДАТИ ПОКАЗНИКИ ЗА</div>
+                        <div class="month-selector-inner">
+                            <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+                            <div class="month-title" id="monthTitle">${monthName} ${currentDate.getFullYear()}</div>
+                            <button class="nav-btn" onclick="changeMonth(1)">›</button>
+                        </div>
+                    </div>`;
 
-            container.innerHTML = html;
-        } else if (isHistoryMode) {
-            navHistory.classList.add('active');
-            notesContainer.style.display = 'none';
+                STRUCTURE.forEach(group => {
+                    const status = getCityStatusSummary(group.key);
+                    const progressHtml = `<div class="object-progress ${status.class}">${status.percent}</div>`;
+                    const dotsHtml = (status.dots || []).map(d =>
+                        `<div class="sdot ${d.status}" title="${d.name}">${d.icon}</div>`
+                    ).join('');
 
-            STRUCTURE.forEach((group, idx) => {
+                    html += `
+                    <div class="object-card" data-city-key="${group.key}" onclick="onObjectCardClick('${group.key}')">
+                        <div class="object-left">
+                            <div class="object-icon-wrap">${group.iconImg ? `<img src="${group.iconImg}" alt="" class="city-icon-img">` : group.icon}</div>
+                            <div class="object-info">
+                                <div class="object-name" data-city-key="${group.key}">${group.cityName}</div>
+                                <div class="object-desc">${status.text}</div>
+                                <div class="service-dots">${dotsHtml}</div>
+                            </div>
+                        </div>
+                        ${progressHtml}
+                    </div>`;
+                });
+
+                container.innerHTML = html;
+            } else if (isHistoryMode) {
+                navHistory.classList.add('active');
+                notesContainer.style.display = 'none';
+
+                STRUCTURE.forEach((group, idx) => {
+                    const cityDiv = document.createElement('div');
+                    cityDiv.className = 'city';
+                    cityDiv.innerHTML = renderServicesForGroup(group, idx === 0);
+                    container.appendChild(cityDiv);
+                });
+
+                document.querySelectorAll('.service-card').forEach(card => updateCardUI(card));
+                document.querySelectorAll('.btn-pay').forEach(btn => initPayLongPress(btn));
+            } else {
+                navObjects.classList.add('active');
+                notesContainer.style.display = 'block';
+
+                const group = STRUCTURE.find(g => g.key === currentSelectedCity);
+                if (!group) return;
+
+                const savedData = loadCityMonthData(currentSelectedCity, getMonthKey());
+
                 const cityDiv = document.createElement('div');
                 cityDiv.className = 'city';
-                cityDiv.innerHTML = renderServicesForGroup(group, idx === 0);
+                cityDiv.innerHTML = renderServicesForGroup(group);
                 container.appendChild(cityDiv);
-            });
 
-            document.querySelectorAll('.service-card').forEach(card => updateCardUI(card));
-            document.querySelectorAll('.btn-pay').forEach(btn => initPayLongPress(btn));
-        } else {
-            navObjects.classList.add('active');
-            notesContainer.style.display = 'block';
+                document.querySelectorAll('.service-card').forEach(card => updateCardUI(card));
+                document.querySelectorAll('.btn-pay').forEach(btn => initPayLongPress(btn));
+                const noteEl = document.getElementById('monthNote');
+                if (noteEl) noteEl.value = savedData._note || '';
+            }
 
-            const group = STRUCTURE.find(g => g.key === currentSelectedCity);
-            if (!group) return;
-
-            const savedData = loadCityMonthData(currentSelectedCity, getMonthKey());
-
-            const cityDiv = document.createElement('div');
-            cityDiv.className = 'city';
-            cityDiv.innerHTML = renderServicesForGroup(group);
-            container.appendChild(cityDiv);
-
-            document.querySelectorAll('.service-card').forEach(card => updateCardUI(card));
-            document.querySelectorAll('.btn-pay').forEach(btn => initPayLongPress(btn));
-            const noteEl = document.getElementById('monthNote');
-            if (noteEl) noteEl.value = savedData._note || '';
-        }
-
-        applyLockState();
-        initCityAddressHolds();
-        if (window.KomCloudSync && typeof window.KomCloudSync.refreshStatusUI === 'function') {
-            window.KomCloudSync.refreshStatusUI();
+            applyLockState();
+            initCityAddressHolds();
+            if (window.KomCloudSync && typeof window.KomCloudSync.refreshStatusUI === 'function') {
+                window.KomCloudSync.refreshStatusUI();
+            }
+        } catch (err) {
+            console.error('renderApp error:', err);
+            container.innerHTML = `<div class="month-summary"><div class="month-summary-label">Помилка відображення</div><div>${err && err.message ? err.message : 'Збій рендеру'}</div></div>`;
         }
     }
 
@@ -2525,28 +2526,227 @@
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        syncSystemTheme();
-        if (window.matchMedia) {
-            const mq = window.matchMedia('(prefers-color-scheme: dark)');
-            const onChange = () => syncSystemTheme();
-            if (mq.addEventListener) mq.addEventListener('change', onChange);
-            else if (mq.addListener) mq.addListener(onChange);
+    window.KomCloudSync = (() => {
+        const API_URL = "https://komynhoz-sync.aviddil.workers.dev/api/kom";
+        const ACCESS_KEY = "kom2026_r7M9qW3xK5pL2vN8";
+        const META_KEY = "kom_cloud_sync_meta_v1";
+
+        let pushTimer = null;
+        let syncing = false;
+        let lastStatus = "idle";
+        let lastError = "";
+
+        function readMeta() {
+            try {
+                return JSON.parse(localStorage.getItem(META_KEY) || "{}");
+            } catch (e) {
+                return {};
+            }
         }
-        loadAllDataFromStorage();
-        setToCurrentCalendarMonth();
-        renderApp();
+
+        function writeMeta(meta) {
+            try {
+                localStorage.setItem(META_KEY, JSON.stringify(meta));
+            } catch (e) {}
+        }
+
+        function formatTime(ts) {
+            if (!ts) return "";
+            try {
+                const d = new Date(Number(ts));
+                return d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function refreshStatusUI() {
+            const pill = document.getElementById("syncStatusPill");
+            const label = document.getElementById("syncStatusLabel");
+            const sub = document.getElementById("moreSyncMeta");
+            const meta = readMeta();
+            const t = formatTime(meta.lastSyncedAt);
+
+            if (pill && label) {
+                pill.classList.remove("syncing", "ok", "err");
+                if (lastStatus === "syncing") {
+                    pill.classList.add("syncing");
+                    label.textContent = "Синхронізація…";
+                } else if (lastStatus === "ok") {
+                    pill.classList.add("ok");
+                    label.textContent = t ? `Хмара · ${t}` : "Хмара OK";
+                } else if (lastStatus === "err") {
+                    pill.classList.add("err");
+                    label.textContent = lastError ? `Помилка: ${lastError}` : "Помилка хмари";
+                } else {
+                    label.textContent = t ? `Хмара · ${t}` : "Хмара";
+                }
+            }
+            if (sub) {
+                sub.textContent = t ? `KOMUN_SYNC · оновлено ${t}` : "KOMUN_SYNC · перевірити з'єднання";
+            }
+        }
+
+        function setStatus(st, errMsg = "") {
+            lastStatus = st;
+            lastError = errMsg;
+            refreshStatusUI();
+        }
+
+        async function pushNow() {
+            if (syncing || typeof storage === "undefined") return false;
+            const data = storage.dump();
+            if (!data || typeof data !== "object" || Object.keys(data).length === 0) return false;
+
+            const meta = readMeta();
+            const updatedAt = Number(meta.localUpdatedAt || Date.now());
+            syncing = true;
+            setStatus("syncing");
+            try {
+                const res = await fetch(API_URL, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Access-Key": ACCESS_KEY,
+                    },
+                    body: JSON.stringify({ updatedAt, data }),
+                });
+                if (!res.ok) {
+                    const txt = await res.text().catch(() => "");
+                    throw new Error(`HTTP ${res.status}${txt ? ": " + txt.slice(0, 60) : ""}`);
+                }
+                writeMeta({ ...meta, localUpdatedAt: updatedAt, lastSyncedAt: Date.now() });
+                setStatus("ok");
+                return true;
+            } catch (err) {
+                console.warn("KomCloudSync push error:", err);
+                setStatus("err", err && err.message ? err.message : "мережа");
+                return false;
+            } finally {
+                syncing = false;
+            }
+        }
+
+        async function pullNow() {
+            if (syncing || typeof storage === "undefined") return false;
+            syncing = true;
+            setStatus("syncing");
+            try {
+                const res = await fetch(API_URL, {
+                    method: "GET",
+                    headers: { "X-Access-Key": ACCESS_KEY },
+                });
+                if (!res.ok) {
+                    const txt = await res.text().catch(() => "");
+                    throw new Error(`HTTP ${res.status}${txt ? ": " + txt.slice(0, 60) : ""}`);
+                }
+                const payload = await res.json();
+                const meta = readMeta();
+                const localUpdatedAt = Number(meta.localUpdatedAt || 0);
+                const remoteUpdatedAt = Number((payload && payload.updatedAt) || 0);
+
+                if (payload && payload.data && typeof payload.data === "object" && remoteUpdatedAt > localUpdatedAt) {
+                    storage.memory = Object.create(null);
+                    Object.keys(payload.data).forEach((lsKey) => {
+                        if (!lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) return;
+                        const obj = payload.data[lsKey];
+                        if (!obj || typeof obj !== 'object') return;
+                        storage.memory[lsKey] = obj;
+                        storage.writeJson(lsKey, obj);
+                    });
+                    writeMeta({ ...meta, localUpdatedAt: remoteUpdatedAt, lastSyncedAt: Date.now() });
+                    if (typeof renderApp === "function") renderApp();
+                } else {
+                    writeMeta({ ...meta, lastSyncedAt: Date.now() });
+                }
+                setStatus("ok");
+                return true;
+            } catch (err) {
+                console.warn("KomCloudSync pull error:", err);
+                setStatus("err", err && err.message ? err.message : "мережа");
+                return false;
+            } finally {
+                syncing = false;
+            }
+        }
+
+        async function syncNow(notifyUser = false) {
+            if (typeof autoSave === "function") autoSave();
+            const meta = readMeta();
+            const localUpdatedAt = Number(meta.localUpdatedAt || 0);
+            let ok = false;
+            if (localUpdatedAt > 0) {
+                ok = await pushNow();
+                if (!ok) ok = await pullNow();
+            } else {
+                ok = await pullNow();
+                if (!ok) ok = await pushNow();
+            }
+            if (notifyUser && typeof showNotice === "function") {
+                if (ok) showNotice("Хмара синхронізована", "Дані звірено з KOMUN_SYNC");
+                else showNotice("Помилка хмари", lastError || "Перевірте воркер komynhoz-sync");
+            }
+            return ok;
+        }
+
+        function markLocalChange() {
+            const now = Date.now();
+            const meta = readMeta();
+            writeMeta({ ...meta, localUpdatedAt: now });
+            clearTimeout(pushTimer);
+            pushTimer = setTimeout(pushNow, 1500);
+        }
+
+        function init() {
+            refreshStatusUI();
+            pullNow().catch(() => {});
+        }
+
+        return { init, markLocalChange, pushNow, pullNow, syncNow, refreshStatusUI };
+    })();
+
+    function bootApp() {
+        try {
+            syncSystemTheme();
+            if (window.matchMedia) {
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                const onChange = () => syncSystemTheme();
+                if (mq.addEventListener) mq.addEventListener('change', onChange);
+                else if (mq.addListener) mq.addListener(onChange);
+            }
+            loadAllDataFromStorage();
+            setToCurrentCalendarMonth();
+            renderApp();
+        } catch (err) {
+            console.error('bootApp error:', err);
+        }
+
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js').catch((err) => {
-                console.warn('SW register failed', err);
-            });
+            navigator.serviceWorker.register('./sw.js').then((reg) => {
+                if (reg && reg.update) reg.update().catch(() => {});
+            }).catch(() => {});
         }
-    });
+
+        setTimeout(() => {
+            if (window.KomCloudSync && typeof window.KomCloudSync.init === 'function') {
+                window.KomCloudSync.init();
+            }
+        }, 300);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+        bootApp();
+    }
 
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
             storage.loadAll();
             renderApp();
+            if (window.KomCloudSync) window.KomCloudSync.pullNow().catch(() => {});
+        } else if (document.visibilityState === 'hidden') {
+            if (window.KomCloudSync) window.KomCloudSync.pushNow().catch(() => {});
         }
     });
 
@@ -2562,208 +2762,6 @@
         storage.loadAll();
         renderApp();
     });
-</script>
-<script>
-window.KomCloudSync = (() => {
-  const API_URL = "https://komynhoz-sync.aviddil.workers.dev/api/kom";
-  const ACCESS_KEY = "kom2026_r7M9qW3xK5pL2vN8";
-  const META_KEY = "kom_cloud_sync_meta_v1";
-
-  let pushTimer = null;
-  let syncing = false;
-  let lastStatus = "idle";
-  let lastError = "";
-
-  function readMeta() {
-    try {
-      return JSON.parse(localStorage.getItem(META_KEY) || "{}");
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function writeMeta(meta) {
-    try {
-      localStorage.setItem(META_KEY, JSON.stringify(meta));
-    } catch (e) {}
-  }
-
-  function formatTime(ts) {
-    if (!ts) return "";
-    try {
-      const d = new Date(Number(ts));
-      return d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    } catch (e) {
-      return "";
-    }
-  }
-
-  function refreshStatusUI() {
-    const pill = document.getElementById("syncStatusPill");
-    const label = document.getElementById("syncStatusLabel");
-    const sub = document.getElementById("moreSyncMeta");
-    const meta = readMeta();
-    const t = formatTime(meta.lastSyncedAt);
-
-    if (pill && label) {
-      pill.classList.remove("syncing", "ok", "err");
-      if (lastStatus === "syncing") {
-        pill.classList.add("syncing");
-        label.textContent = "Синхронізація…";
-      } else if (lastStatus === "ok") {
-        pill.classList.add("ok");
-        label.textContent = t ? `Хмара · ${t}` : "Хмара OK";
-      } else if (lastStatus === "err") {
-        pill.classList.add("err");
-        label.textContent = lastError ? `Помилка: ${lastError}` : "Помилка хмари";
-      } else {
-        label.textContent = t ? `Хмара · ${t}` : "Хмара";
-      }
-    }
-    if (sub) {
-      sub.textContent = t ? `KOMUN_SYNC · оновлено ${t}` : "KOMUN_SYNC · перевірити з'єднання";
-    }
-  }
-
-  function setStatus(st, errMsg = "") {
-    lastStatus = st;
-    lastError = errMsg;
-    refreshStatusUI();
-  }
-
-  async function pushNow() {
-    if (syncing || typeof storage === "undefined") return false;
-    const data = storage.dump();
-    if (!data || typeof data !== "object" || Object.keys(data).length === 0) return false;
-
-    const meta = readMeta();
-    const updatedAt = Number(meta.localUpdatedAt || Date.now());
-    syncing = true;
-    setStatus("syncing");
-    try {
-      const res = await fetch(API_URL, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Access-Key": ACCESS_KEY,
-        },
-        body: JSON.stringify({ updatedAt, data }),
-      });
-      if (!res.ok) {
-        const txt = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status}${txt ? ": " + txt.slice(0, 60) : ""}`);
-      }
-      writeMeta({ ...meta, localUpdatedAt: updatedAt, lastSyncedAt: Date.now() });
-      setStatus("ok");
-      return true;
-    } catch (err) {
-      console.warn("KomCloudSync push error:", err);
-      setStatus("err", err && err.message ? err.message : "мережа");
-      return false;
-    } finally {
-      syncing = false;
-    }
-  }
-
-  async function pullNow() {
-    if (syncing || typeof storage === "undefined") return false;
-    syncing = true;
-    setStatus("syncing");
-    try {
-      const res = await fetch(API_URL, {
-        method: "GET",
-        headers: { "X-Access-Key": ACCESS_KEY },
-      });
-      if (!res.ok) {
-        const txt = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status}${txt ? ": " + txt.slice(0, 60) : ""}`);
-      }
-      const payload = await res.json();
-      const meta = readMeta();
-      const localUpdatedAt = Number(meta.localUpdatedAt || 0);
-      const remoteUpdatedAt = Number((payload && payload.updatedAt) || 0);
-
-      if (payload && payload.data && typeof payload.data === "object" && remoteUpdatedAt > localUpdatedAt) {
-        storage.memory = Object.create(null);
-        Object.keys(payload.data).forEach((lsKey) => {
-          if (!lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) return;
-          const obj = payload.data[lsKey];
-          if (!obj || typeof obj !== 'object') return;
-          storage.memory[lsKey] = obj;
-          storage.writeJson(lsKey, obj);
-        });
-        writeMeta({ ...meta, localUpdatedAt: remoteUpdatedAt, lastSyncedAt: Date.now() });
-        if (typeof renderApp === "function") renderApp();
-      } else {
-        writeMeta({ ...meta, lastSyncedAt: Date.now() });
-      }
-      setStatus("ok");
-      return true;
-    } catch (err) {
-      console.warn("KomCloudSync pull error:", err);
-      setStatus("err", err && err.message ? err.message : "мережа");
-      return false;
-    } finally {
-      syncing = false;
-    }
-  }
-
-  async function syncNow(notifyUser = false) {
-    if (typeof autoSave === "function") autoSave();
-    const meta = readMeta();
-    const localUpdatedAt = Number(meta.localUpdatedAt || 0);
-    let ok = false;
-    if (localUpdatedAt > 0) {
-      ok = await pushNow();
-      if (!ok) ok = await pullNow();
-    } else {
-      ok = await pullNow();
-      if (!ok) ok = await pushNow();
-    }
-    if (notifyUser && typeof showNotice === "function") {
-      if (ok) showNotice("Хмара синхронізована", "Дані звірено з KOMUN_SYNC");
-      else showNotice("Помилка хмари", lastError || "Перевірте воркер komynhoz-sync");
-    }
-    return ok;
-  }
-
-  function markLocalChange() {
-    const now = Date.now();
-    const meta = readMeta();
-    writeMeta({ ...meta, localUpdatedAt: now });
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(pushNow, 1500);
-  }
-
-  function init() {
-    refreshStatusUI();
-    pullNow();
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        pullNow();
-      } else if (document.visibilityState === "hidden") {
-        if (pushTimer) {
-          clearTimeout(pushTimer);
-          pushTimer = null;
-        }
-        pushNow();
-      }
-    });
-    window.addEventListener("pagehide", () => {
-      if (pushTimer) {
-        clearTimeout(pushTimer);
-        pushTimer = null;
-      }
-      pushNow();
-    });
-  }
-
-  return { init, markLocalChange, pushNow, pullNow, syncNow, refreshStatusUI };
-})();
-
-window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(() => window.KomCloudSync.init(), 300);
-});
 </script>
 </body>
 </html>
