@@ -1185,6 +1185,7 @@
             this.memory[lsKey] = data;
             this.writeJson(lsKey, data);
             this.touchMeta();
+            if (window.KomCloudSync) window.KomCloudSync.markLocalChange();
         },
 
         touchMeta() {
@@ -1219,6 +1220,7 @@
                 this.writeJson(lsKey, obj);
             });
             this.touchMeta();
+            if (window.KomCloudSync) window.KomCloudSync.markLocalChange();
         }
     };
 
@@ -1317,7 +1319,6 @@
                 el.style.width = rect.width + 'px';
             });
 
-            // Snapshot of the current screen = the page that turns away
             const clone = nb.cloneNode(true);
             clone.removeAttribute('id');
             clone.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
@@ -1340,7 +1341,6 @@
             layer = null;
         }
 
-        // New screen is rendered right away underneath the turning page
         applyState();
         renderApp();
         window.scrollTo(0, 0);
@@ -1361,7 +1361,6 @@
             window.scrollTo(0, 0);
             return;
         }
-        // Flip when leaving History; plain render from city detail
         if (isHistoryMode) {
             animatePageFlip(() => {
                 currentSelectedCity = null;
@@ -1522,11 +1521,9 @@
         return true;
     }
 
-    /** Current readings must be >= previous (or equal). Empty current is fine. */
     function isReadingsValid(card) {
         if (card.dataset.simple) return true;
 
-        // Meter replaced / rolled over: the user confirmed readings are intentionally lower
         if (card.dataset.reset === '1') {
             card.querySelectorAll('.reading-input').forEach((el) => el.classList.remove('invalid-reading'));
             return true;
@@ -1604,7 +1601,6 @@
                 : '↺ Лічильник замінено / новий цикл';
         }
 
-        // Status stripe from live UI state
         if (stripe) {
             stripe.classList.remove('done', 'partial', 'sent', 'debt', 'empty');
             const isDebt = btnPay && btnPay.classList.contains('active-debt');
@@ -1630,7 +1626,6 @@
             const isOrange = badge.classList.contains('orange-active');
 
             if (!canActivate) {
-                // Invalid or incomplete: deactivate badge, block interaction
                 badge.classList.remove('orange-active', 'green-active');
                 badge.classList.add('badge-blocked');
                 badge.style.pointerEvents = 'none';
@@ -1644,7 +1639,6 @@
 
             if (btnSend) {
                 const badgeGreen = badge.classList.contains('green-active');
-                // Soft lock: an already pressed «ПЕРЕДАНО» is protected, an unpressed one can still be pressed
                 btnSend.disabled = !badgeGreen || (isLocked && btnSend.classList.contains('active-send'));
 
                 if (!badgeGreen) {
@@ -1662,8 +1656,6 @@
                 }
             }
         } else {
-            // Simple: do NOT auto-force orange — only green/orange from user taps / saved state
-            // (auto-orange used to inflate home % for Cherkasy/Vasylkiv while Kyiv stayed 0%)
             const isGreen = badge.classList.contains('green-active');
             const isOrange = badge.classList.contains('orange-active');
             if (isGreen) {
@@ -1704,8 +1696,6 @@
         return null;
     }
 
-    /** Copy this card's current readings into next month's "previous" (set=true),
-     *  or remove them again if they are still what we carried (set=false). */
     function carryToNext(card, set, matchVals) {
         const cityKey = card.dataset.cityKey;
         const serviceId = card.dataset.serviceId;
@@ -1748,15 +1738,12 @@
         if (data._locked) return;
 
         const hasMeter = !card.dataset.simple;
-        // Current must be filled and >= previous
         if (hasMeter && (!isCurrentFilled(card) || !isReadingsValid(card))) return;
-
 
         if (hasMeter) {
             if (!isCurrentFilled(card)) return;
 
             if (badge.classList.contains('orange-active')) {
-                // Confirm readings → green, copy current to next month prev
                 badge.classList.remove('orange-active');
                 badge.classList.add('green-active');
 
@@ -1767,7 +1754,6 @@
 
                 carryToNext(card, true);
             } else if (badge.classList.contains('green-active')) {
-                // Undo confirm → back to orange, take the carried values back out of next month
                 carryToNext(card, false, cardCurrValues(card));
                 badge.classList.remove('green-active');
                 badge.classList.add('orange-active');
@@ -1777,7 +1763,6 @@
                 }
             }
         } else {
-            // Simple: exclusive toggle orange ↔ green
             if (badge.classList.contains('green-active')) {
                 badge.classList.remove('green-active');
                 badge.classList.add('orange-active');
@@ -1796,20 +1781,17 @@
         const cityKey = card.dataset.cityKey;
         if (!cityKey) return;
         const data = loadCityMonthData(cityKey, getMonthKey());
-        if (btn.disabled) return; // locked month: only unpressed buttons stay active
+        if (btn.disabled) return;
 
         const badge = card.querySelector('.icon-badge');
         if (!badge.classList.contains('green-active')) return;
 
-        // Only activate «ПЕРЕДАНО»; cannot turn off by pressing the button again.
-        // To cancel sent state, use the service icon (badge) on the left.
         if (btn.classList.contains('active-send')) return;
 
         btn.classList.add('active-send');
         updateCardUI(card);
         autoSave();
 
-        // Open provider cabinet when configured (e.g. Kyiv vodokanal)
         const serviceId = card.dataset.serviceId;
         const group = STRUCTURE.find(g => g.key === cityKey);
         const svc = group && group.services.find(s => s.id === serviceId);
@@ -1828,7 +1810,6 @@
         const badge = card.querySelector('.icon-badge');
         const btnSend = card.querySelector('.btn-send');
 
-        // State as saved before this edit (needed to keep next month's "previous" in sync)
         const saved = data[card.dataset.serviceId] || {};
         const wasGreen = !!saved.badgeGreen;
         const oldVals = card.querySelector('.field-day-curr')
@@ -1863,8 +1844,7 @@
         const cityKey = card.dataset.cityKey;
         if (!cityKey) return;
         const data = loadCityMonthData(cityKey, getMonthKey());
-        if (btn.disabled) return; // locked month: pressed buttons are disabled (protected)
-        // A long press (debt on/off) must not also count as a tap on release
+        if (btn.disabled) return;
         if (payHoldFired) return;
         if (btn.classList.contains('active-debt')) return;
 
@@ -1904,7 +1884,6 @@
                 clearTimeout(payHoldTimer);
                 payHoldTimer = null;
             }
-            // the click that follows the release arrives right away; drop the flag afterwards
             if (payHoldFired) setTimeout(() => { payHoldFired = false; }, 500);
         };
 
@@ -1981,16 +1960,11 @@
     }
 
     function getServiceStatus(s, sData) {
-        // Progress counts real work only:
-        // - meters: current reading entered (partial), sent+paid (done)
-        // - simple: green / paid / debt (not bare orange)
         if (sData.debt) return 'debt';
         if (s.simple) {
             if (sData.paid || sData.badgeGreen) return 'done';
             return 'empty';
         }
-        // Meters: orange after the left icon is tapped (readings confirmed),
-        // light blue after «ПЕРЕДАНО», green after «ОПЛАЧЕНО», red for debt.
         if (sData.sent && sData.paid) return 'done';
         if (sData.sent) return 'sent';
         if (sData.badgeGreen) return 'partial';
@@ -2295,8 +2269,6 @@
                     ...(card.dataset.reset === '1' ? { reset: true } : {})
                 };
                 if (existingData._locked) {
-                    // Soft lock: readings, flags and confirmed states stay as saved;
-                    // only a button that was still unpressed may be switched ON.
                     const base = existingData[id] || domData;
                     data[id] = {
                         ...base,
@@ -2344,7 +2316,6 @@
         const jsonString = JSON.stringify(payload, null, 2);
         const blob = new Blob([jsonString], { type: 'application/json' });
 
-        // Prefer Share sheet on iOS → «Зберегти у Файли»
         if (navigator.share && navigator.canShare) {
             try {
                 const file = new File([blob], BACKUP_FILE, { type: 'application/json' });
@@ -2354,13 +2325,12 @@
                         title: 'kom_copy01',
                         text: 'Резервна копія Kom_DATA'
                     }).catch((err) => {
-                        // User closed the share sheet: not an error, do not start a download
                         if (err && err.name === 'AbortError') return;
                         downloadBackupBlob(blob, BACKUP_FILE);
                     });
                     return;
                 }
-            } catch (e) { /* fall through to download */ }
+            } catch (e) { }
         }
 
         downloadBackupBlob(blob, BACKUP_FILE);
@@ -2379,10 +2349,10 @@
             URL.revokeObjectURL(url);
             a.remove();
         }, 1500);
-        alert('Файл ' + fileName + ' збережено.\nНа iPhone: у вікні «Поділитися» оберіть «Зберегти у Файли».');
+        alert('Файл ' + fileName + ' збережено.
+На iPhone: у вікні «Поділитися» оберіть «Зберегти у Файли».');
     }
 
-    /** Compare a backup file with what is stored now. */
     function summarizeImport(imported) {
         let total = 0, added = 0, changed = 0;
         if (!imported || typeof imported !== 'object') return { total, added, changed };
@@ -2432,9 +2402,13 @@
                         return;
                     }
                     const ok = confirm(
-                        'Записів у файлі: ' + sum.total + ' (місяць × об\'єкт).\n' +
-                        'Нових: ' + sum.added + '\n' +
-                        'Відрізняються від поточних: ' + sum.changed + '\n\n' +
+                        'Записів у файлі: ' + sum.total + ' (місяць × об'єкт).
+' +
+                        'Нових: ' + sum.added + '
+' +
+                        'Відрізняються від поточних: ' + sum.changed + '
+
+' +
                         'Поточні дані цих записів буде замінено. Продовжити?'
                     );
                     if (!ok) return;
@@ -2450,7 +2424,6 @@
         input.click();
     }
 
-    // ----- notice toast + "Ще" menu -----
     function showNotice(title, text) {
         const toast = document.getElementById('addressToast');
         if (!toast) return;
@@ -2515,7 +2488,6 @@
         }
     });
 
-    // On return to tab: only refresh data, do NOT reset the selected month
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
             storage.loadAll();
@@ -2524,7 +2496,6 @@
     });
 
     window.addEventListener('pageshow', (e) => {
-        // bfcache restore: re-read storage, keep currentDate as user left it
         if (e.persisted) {
             storage.loadAll();
             renderApp();
@@ -2560,19 +2531,9 @@ const KomCloudSync = (() => {
     } catch (e) {}
   }
 
-  function getKomDataObject() {
-    if (typeof window.Kom_DATA !== "undefined" && window.Kom_DATA) {
-      return window.Kom_DATA;
-    }
-    if (typeof Kom_DATA !== "undefined" && Kom_DATA) {
-      return Kom_DATA;
-    }
-    return null;
-  }
-
   async function pushNow() {
-    if (syncing) return;
-    const data = getKomDataObject();
+    if (syncing || typeof storage === "undefined") return;
+    const data = storage.dump();
     if (!data) return;
 
     const meta = readMeta();
@@ -2598,7 +2559,7 @@ const KomCloudSync = (() => {
   }
 
   async function pullNow() {
-    if (syncing) return;
+    if (syncing || typeof storage === "undefined") return;
     syncing = true;
     try {
       const res = await fetch(API_URL, {
@@ -2613,14 +2574,17 @@ const KomCloudSync = (() => {
       const localUpdatedAt = meta.localUpdatedAt || 0;
       const remoteUpdatedAt = Number(payload.updatedAt || 0);
 
-      if (remoteUpdatedAt > localUpdatedAt && typeof window.Kom_DATA !== "undefined") {
-        window.Kom_DATA = payload.data;
-        if (typeof window.saveData === "function") {
-          window.saveData(payload.data);
-        } else if (typeof window.render === "function") {
-          window.render();
-        }
+      if (remoteUpdatedAt > localUpdatedAt) {
+        storage.memory = Object.create(null);
+        Object.keys(payload.data).forEach((lsKey) => {
+          if (!lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) return;
+          const obj = payload.data[lsKey];
+          if (!obj || typeof obj !== 'object') return;
+          storage.memory[lsKey] = obj;
+          storage.writeJson(lsKey, obj);
+        });
         writeMeta({ ...meta, localUpdatedAt: remoteUpdatedAt, lastSyncedAt: Date.now() });
+        if (typeof renderApp === "function") renderApp();
       }
     } catch (err) {
       console.warn("KomCloudSync pull error:", err);
@@ -2647,7 +2611,9 @@ const KomCloudSync = (() => {
   return { init, markLocalChange, pushNow, pullNow };
 })();
 
-window.addEventListener("DOMContentLoaded", () => KomCloudSync.init());
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => KomCloudSync.init(), 300);
+});
 </script>
 </body>
 </html>
