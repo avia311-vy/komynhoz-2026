@@ -2537,6 +2537,117 @@
         renderApp();
     });
 </script>
+<script>
+const KomCloudSync = (() => {
+  const API_URL = "https://komynhoz-sync.aviddil.workers.dev/api/kom";
+  const ACCESS_KEY = "kom2026_r7M9qW3xK5pL2vN8";
+  const META_KEY = "kom_cloud_sync_meta_v1";
 
+  let pushTimer = null;
+  let syncing = false;
+
+  function readMeta() {
+    try {
+      return JSON.parse(localStorage.getItem(META_KEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeMeta(meta) {
+    try {
+      localStorage.setItem(META_KEY, JSON.stringify(meta));
+    } catch (e) {}
+  }
+
+  function getKomDataObject() {
+    if (typeof window.Kom_DATA !== "undefined" && window.Kom_DATA) {
+      return window.Kom_DATA;
+    }
+    if (typeof Kom_DATA !== "undefined" && Kom_DATA) {
+      return Kom_DATA;
+    }
+    return null;
+  }
+
+  async function pushNow() {
+    if (syncing) return;
+    const data = getKomDataObject();
+    if (!data) return;
+
+    const meta = readMeta();
+    const updatedAt = meta.localUpdatedAt || Date.now();
+    syncing = true;
+    try {
+      const res = await fetch(API_URL, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Access-Key": ACCESS_KEY,
+        },
+        body: JSON.stringify({ updatedAt, data }),
+      });
+      if (res.ok) {
+        writeMeta({ ...meta, localUpdatedAt: updatedAt, lastSyncedAt: Date.now() });
+      }
+    } catch (err) {
+      console.warn("KomCloudSync push error:", err);
+    } finally {
+      syncing = false;
+    }
+  }
+
+  async function pullNow() {
+    if (syncing) return;
+    syncing = true;
+    try {
+      const res = await fetch(API_URL, {
+        method: "GET",
+        headers: { "X-Access-Key": ACCESS_KEY },
+      });
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (!payload || !payload.data) return;
+
+      const meta = readMeta();
+      const localUpdatedAt = meta.localUpdatedAt || 0;
+      const remoteUpdatedAt = Number(payload.updatedAt || 0);
+
+      if (remoteUpdatedAt > localUpdatedAt && typeof window.Kom_DATA !== "undefined") {
+        window.Kom_DATA = payload.data;
+        if (typeof window.saveData === "function") {
+          window.saveData(payload.data);
+        } else if (typeof window.render === "function") {
+          window.render();
+        }
+        writeMeta({ ...meta, localUpdatedAt: remoteUpdatedAt, lastSyncedAt: Date.now() });
+      }
+    } catch (err) {
+      console.warn("KomCloudSync pull error:", err);
+    } finally {
+      syncing = false;
+    }
+  }
+
+  function markLocalChange() {
+    const now = Date.now();
+    const meta = readMeta();
+    writeMeta({ ...meta, localUpdatedAt: now });
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushNow, 2000);
+  }
+
+  function init() {
+    pullNow();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") pullNow();
+    });
+  }
+
+  return { init, markLocalChange, pushNow, pullNow };
+})();
+
+window.addEventListener("DOMContentLoaded", () => KomCloudSync.init());
+</script>
 </body>
 </html>

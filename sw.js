@@ -1,5 +1,5 @@
 /* Kom_DATA_1409 service worker — offline cache for static shell */
-const CACHE = 'kom-data-v36';
+const CACHE = 'kom-data-v37';
 const ASSETS = [
   './',
   './index.html',
