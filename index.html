@@ -2646,11 +2646,19 @@
                 const remoteUpdatedAt = Number((payload && payload.updatedAt) || 0);
 
                 if (payload && payload.data && typeof payload.data === "object" && remoteUpdatedAt > localUpdatedAt) {
+                    // Хмарний знімок є повною копією бази. Видаляємо попередні
+                    // ключі програми, щоб старі записи не поверталися після reload.
+                    for (let i = localStorage.length - 1; i >= 0; i--) {
+                        const lsKey = localStorage.key(i);
+                        if (lsKey && lsKey.startsWith(STORAGE_PREFIX) && lsKey !== META_KEY) {
+                            localStorage.removeItem(lsKey);
+                        }
+                    }
                     storage.memory = Object.create(null);
                     Object.keys(payload.data).forEach((lsKey) => {
                         if (!lsKey.startsWith(STORAGE_PREFIX) || lsKey === META_KEY) return;
                         const obj = payload.data[lsKey];
-                        if (!obj || typeof obj !== 'object') return;
+                        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
                         storage.memory[lsKey] = obj;
                         storage.writeJson(lsKey, obj);
                     });
@@ -2671,20 +2679,38 @@
         }
 
         async function syncNow(notifyUser = false) {
+            if (syncing || typeof storage === "undefined") return false;
+
+            // Спочатку зберігаємо поточний екран і прибираємо відкладений push,
+            // щоб він не запустився паралельно з ручною синхронізацією.
             if (typeof autoSave === "function") autoSave();
-            const meta = readMeta();
-            const localUpdatedAt = Number(meta.localUpdatedAt || 0);
+            clearTimeout(pushTimer);
+
+            const before = readMeta();
             let ok = false;
-            if (localUpdatedAt > 0) {
-                ok = await pushNow();
-                if (!ok) ok = await pullNow();
+            const pulled = await pullNow();
+
+            if (pulled) {
+                const after = readMeta();
+                const remoteWasApplied = Number(after.localUpdatedAt || 0) > Number(before.localUpdatedAt || 0);
+                if (remoteWasApplied) {
+                    // На пристрої вже встановлена новіша копія з хмари.
+                    ok = true;
+                } else {
+                    // Локальна копія новіша (або хмара порожня) — відправляємо її.
+                    const data = storage.dump();
+                    ok = !data || Object.keys(data).length === 0 ? true : await pushNow();
+                }
             } else {
-                ok = await pullNow();
-                if (!ok) ok = await pushNow();
+                // Якщо GET недоступний, пробуємо PUT: це дає змогу відновити
+                // синхронізацію у випадку, коли сервер дозволяє запис, але не читання.
+                const data = storage.dump();
+                ok = !data || Object.keys(data).length === 0 ? false : await pushNow();
             }
+
             if (notifyUser && typeof showNotice === "function") {
                 if (ok) showNotice("Хмара синхронізована", "Дані звірено з KOMUN_SYNC");
-                else showNotice("Помилка хмари", lastError || "Перевірте воркер komynhoz-sync");
+                else showNotice("Помилка хмари", lastError || "Перевірте з'єднання з KOMUN_SYNC");
             }
             return ok;
         }
@@ -2699,7 +2725,7 @@
 
         function init() {
             refreshStatusUI();
-            pullNow().catch(() => {});
+            syncNow(false).catch(() => {});
         }
 
         return { init, markLocalChange, pushNow, pullNow, syncNow, refreshStatusUI };
@@ -2744,7 +2770,7 @@
         if (document.visibilityState === 'visible') {
             storage.loadAll();
             renderApp();
-            if (window.KomCloudSync) window.KomCloudSync.pullNow().catch(() => {});
+            if (window.KomCloudSync) window.KomCloudSync.syncNow(false).catch(() => {});
         } else if (document.visibilityState === 'hidden') {
             if (window.KomCloudSync) window.KomCloudSync.pushNow().catch(() => {});
         }
